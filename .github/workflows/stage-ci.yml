@@ -1,0 +1,69 @@
+# CI for Stage/: the same checks as Stage/scripts/check.ps1.
+# Uses no books, no real secrets (passwords are generated per run into a temp file), and no paid or
+# outside model calls.
+# TODO before relying on CI for releases: pin both actions to full commit SHAs (security review item 10).
+name: stage-ci
+
+on:
+  push:
+    paths: ["Stage/**", ".github/workflows/stage-ci.yml"]
+  pull_request:
+    paths: ["Stage/**", ".github/workflows/stage-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Stage
+    env:
+      UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
+      # Outside the checkout, so the generated passwords are never part of the workspace.
+      VETAI_ENV_FILE: ${{ github.workspace }}/../vetai-ci.env
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+
+      - name: Install Python 3.12 and locked dependencies
+        run: |
+          uv python install 3.12
+          uv sync --locked
+
+      - name: Repo hygiene
+        run: uv run python scripts/check_repo.py
+
+      - name: Trackers
+        run: uv run python plot.py --check
+
+      - name: Requirement traceability
+        run: uv run python scripts/check_traceability.py
+
+      - name: Format and lint
+        run: |
+          uv run ruff format --check src scripts tests plot.py
+          uv run ruff check src scripts tests plot.py
+
+      - name: Types
+        run: uv run mypy
+
+      - name: Start Postgres with pgvector
+        run: |
+          uv run python scripts/make_env.py
+          docker compose --env-file "$VETAI_ENV_FILE" up -d --wait
+          uv run python scripts/db.py setup
+          uv run python scripts/db.py migrate
+
+      - name: Tests (unit, safety, integration)
+        env:
+          VETAI_REQUIRE_DB: "1"
+        run: uv run pytest -p no:cacheprovider

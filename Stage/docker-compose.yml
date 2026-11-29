@@ -1,0 +1,45 @@
+# Local Postgres 16 with pgvector (ADR-002). Bound to this machine only.
+# Data lives in a Docker volume (not in OneDrive). Passwords come from the env file outside OneDrive:
+#   docker compose --env-file "$env:LOCALAPPDATA\vetai\.env" up -d --wait   (scripts\up.ps1 does this)
+name: vetai
+
+services:
+  db:
+    # Pinned by tag and digest, so the image cannot change underneath us.
+    image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+    container_name: vetai-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${VETAI_DB_SUPERUSER_PASSWORD:?set VETAI_DB_SUPERUSER_PASSWORD in the env file}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --encoding=UTF8 --locale=C.UTF-8"
+    ports:
+      - "127.0.0.1:${VETAI_DB_PORT:-55432}:5432"
+    volumes:
+      - vetai_pgdata:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=60
+      - -c
+      - password_encryption=scram-sha-256
+      # Never write SQL text or row contents to the server log: role passwords are sent as literals
+      # and audit rows hold clinical text (security review item 12).
+      - -c
+      - log_statement=none
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_error_verbosity=terse
+    mem_limit: 1g
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  vetai_pgdata:

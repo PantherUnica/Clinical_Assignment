@@ -1,0 +1,51 @@
+# Secrets: only .env.example is ever committed
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data and anything derived from the books (never committed, see ground_rules.md section 5)
+data/
+books/
+*.pdf
+*.sql
+# Schema migrations are source code and must be committed (security review item 1).
+!migrations/**/*.sql
+*.dump
+*.sqlite3
+*.parquet
+*.jsonl.gz
+evals/runs/
+training/data/
+training/outputs/
+
+# Model weights and indexes
+models/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Backups and archives
+backups/
+*.zip
+*.tar
+*.tar.gz
+
+# Editors and OS
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
