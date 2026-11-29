@@ -50,6 +50,19 @@ def test_migration_files_are_tracked_by_git() -> None:
     assert "migrations/vetai_audit/0001_audit_event.up.sql" in files
 
 
+def test_no_source_file_is_hidden_from_git() -> None:
+    """A "models/" ignore rule once kept src/vetai/models out of the repository; CI found it."""
+    stage = Path(__file__).resolve().parents[2]
+    tracked = {p.relative_to(stage).as_posix() for p in check_repo.candidate_files(stage)}
+    on_disk = {
+        p.relative_to(stage).as_posix()
+        for folder in ("src", "scripts", "tests", "migrations")
+        for p in (stage / folder).rglob("*")
+        if p.suffix in {".py", ".sql", ".md"} and "__pycache__" not in p.parts
+    }
+    assert sorted(on_disk - tracked) == []
+
+
 # --- item 2: audit chain anchors and extra checks ------------------------------------------------
 
 
