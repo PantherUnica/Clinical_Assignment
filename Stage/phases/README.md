@@ -23,7 +23,7 @@ flowchart LR
 | P6 Validation and sandbox | `phase_6_validation/` | Vet-scored cases, sandbox journeys, load tests, rollback drill, security review | Phase 3 | VET-1, THR-1 |
 | P7 Pilot and production | `phase_7_pilot/` | Clearances, deployment on GPU, monitoring, incident process, pilot, launch | Phases 4 to 6 | LIC-1, REG-1 |
 
-## P1 · Trust core and evaluation (provisional)
+## P1 · Trust core and evaluation (planned in full: [`phase_1_trust_core/phase.md`](phase_1_trust_core/phase.md); outline kept for history)
 
 | Task | Subtasks |
 |---|---|

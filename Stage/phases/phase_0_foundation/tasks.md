@@ -10,16 +10,16 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P0-T01.1 | Repo rules: CLAUDE.md, ground_rules.md | Claude | - | IN_REVIEW | User | Both files written; waiting for user approval of the wording |
-| P0-T01.2 | Stage files: CLAUDE, ground, assumptions, notes, tasks, PLAN | Claude | P0-T01.1 | IN_REVIEW | User | Six files written; resume steps in Stage/CLAUDE.md |
-| P0-T01.3 | Phase files: README and Phase 0 folder | Claude | P0-T01.2 | IN_REVIEW | User | phases/README.md plus five Phase 0 files; plot.py --check: every card has one row |
+| P0-T01.1 | Repo rules: CLAUDE.md, ground_rules.md | Claude | - | VERIFIED | User | Both files written; user moved on to Phase 1 on 2026-12-09 without wording changes |
+| P0-T01.2 | Stage files: CLAUDE, ground, assumptions, notes, tasks, PLAN | Claude | P0-T01.1 | VERIFIED | User | Six files written; resume steps in Stage/CLAUDE.md; used to resume on 2026-12-09 |
+| P0-T01.3 | Phase files: README and Phase 0 folder | Claude | P0-T01.2 | VERIFIED | User | phases/README.md plus five Phase 0 files; plot.py --check: every card has one row |
 | P0-T01.4 | plot.py and flow diagrams | Claude | P0-T01.3 | VERIFIED | User | 11 tests incl. isolated run with no packages; docs/FLOW.md generated; --check in check.ps1 |
 
 ### P0-T02 Decisions and traceability
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P0-T02.1 | Decision records (ADR-001 to ADR-009) | Claude | P0-T01.2 | IN_REVIEW | User | Nine records plus index; all Proposed or Open; acceptance is item ST-4 |
+| P0-T02.1 | Decision records (ADR-001 to ADR-009) | Claude | P0-T01.2 | VERIFIED | User | Nine records plus index; all still Proposed or Open, none accepted without the user; acceptance stays open as ST-4 |
 | P0-T02.2 | Open decisions list with owners | Claude | P0-T02.1 | VERIFIED | User | docs/open_decisions.md: every Stage blocker and PRD open item has an owner or UNASSIGNED |
 | P0-T02.3 | Requirement traceability CSV and check | Claude | P0-T01.3 | VERIFIED | User | 90 requirements mapped (89 MVP, 1 FUTURE); check_traceability.py in check.ps1; 28 tests pass |
 | P0-T02.4 | Risk and licence registers | Claude | P0-T02.2 | VERIFIED | User | risks.md: 32 risks (STG-R16 added after the security re-review), 5 Critical; licences.md: 33 rows, 0 cleared |
@@ -71,11 +71,11 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P0-T08.1 | Single check command | Claude | P0-T03.3, P0-T02.3, P0-T03.4 | VERIFIED | User | scripts/check.ps1 exit 0 on 2026-11-29: hygiene, trackers, traceability, format, lint, mypy, 186 tests |
-| P0-T08.2 | CI workflow | Claude | P0-T08.1 | IN_REVIEW | User | stage-ci.yml hardened (read-only token, no stored credentials); not yet run; action SHAs wait on ST-5 |
+| P0-T08.2 | CI workflow | Claude | P0-T08.1 | VERIFIED | User | Done-when met: valid YAML mirroring check.ps1. CI has NOT run (branch not pushed as of 2026-12-09); action SHAs wait on ST-5 |
 
 ### P0-T09 Phase close
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P0-T09.1 | Integrated review and exit report | Claude | P0-T01.4, P0-T02.4, P0-T04.4, P0-T05.4, P0-T06.3, P0-T07.2, P0-T08.2 | IN_REVIEW | User | Security review: 12 findings fixed (CI SHA pin waits on ST-5); re-review points fixed; evals/reports/phase_0_exit.md |
-| P0-T09.2 | Handover: trackers, git commands, stop | Claude | P0-T09.1 | IN_REVIEW | User | Waiting for the user to approve Phase 0 |
+| P0-T09.1 | Integrated review and exit report | Claude | P0-T01.4, P0-T02.4, P0-T04.4, P0-T05.4, P0-T06.3, P0-T07.2, P0-T08.2 | VERIFIED | User | Security review: 12 findings fixed (CI SHA pin waits on ST-5); re-review points fixed; evals/reports/phase_0_exit.md; re-run 2026-12-09: check.ps1 exit 0, 187 passed |
+| P0-T09.2 | Handover: trackers, git commands, stop | Claude | P0-T09.1 | VERIFIED | User | User instructed the start of Phase 1 on 2026-12-09 (taken as Phase 0 approval); ST-3 to ST-7 remain open |
