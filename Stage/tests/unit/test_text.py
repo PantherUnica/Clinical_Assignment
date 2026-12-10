@@ -9,10 +9,17 @@ import pytest
 from vetai.text import match_key, normalise
 from vetai.text.clinical import (
     clauses,
+    content_words,
     extract,
+    forbidding_scope,
+    mixed_polarity,
     parse_frequency,
+    permits,
     polarity,
+    qualifiers,
     species_groups,
+    unit_without_number,
+    unreadable_number,
 )
 
 pytestmark = pytest.mark.unit
@@ -209,3 +216,71 @@ def test_clauses_ignore_abbreviation_dots() -> None:
 )
 def test_polarity(text: str, value: int) -> None:
     assert polarity(text) == value
+
+
+# ---------------------------------------------------------------- damaged numbers
+
+
+@pytest.mark.parametrize(
+    ("text", "damaged"),
+    [
+        ("give 1 g/kg i.v.", True),  # the micro sign was lost, so micrograms read as grams
+        ("give 0.20.6 mg/kg", True),
+        ("give 0.2-0.6 mg/kg", False),
+        ("give 5 μg/kg", False),
+        ("give 10 mg/kg. 2 days later", False),
+    ],
+)
+def test_unreadable_number(text: str, damaged: bool) -> None:
+    assert unreadable_number(match_key(normalise(text).text)) is damaged
+
+
+def test_unit_without_number() -> None:
+    assert unit_without_number("give o.x mg/kg po")
+    assert not unit_without_number("give 0.5 mg/kg po")
+
+
+# ---------------------------------------------------------------- headings that forbid, and unclear clauses
+
+
+def scopes(text: str) -> list[bool]:
+    return forbidding_scope(text, clauses(text))
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Contraindications: renal disease. Pregnancy.", [True, True]),
+        ("Do not give to: cats. Rabbits.", [True, True]),
+        ("CONTRAINDICATIONS Renal disease. DOSES Dogs: 1 mg/kg.", [True, False]),
+        ("Contraindications: renal disease. Dose: 1 mg/kg.", [True, False]),
+        ("Not contraindicated in: cats.", [False]),
+        ("Uses: pain relief.", [False]),
+    ],
+)
+def test_forbidding_scope(text: str, expected: list[bool]) -> None:
+    assert scopes(text) == expected
+
+
+def test_mixed_polarity_and_permits() -> None:
+    assert mixed_polarity("not weekly, but daily")
+    assert not mixed_polarity("not weekly") and not mixed_polarity("weekly, but daily")
+    assert permits("it may be given with food")
+    assert not permits("it may not be given with food") and not permits("renal disease")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("a loading dose of 2 mg/kg", {"loading"}),
+        ("maximum 10 mg in puppies", {"maximum", "young"}),
+        ("starting dose, then maintenance", {"initial", "maintenance"}),
+        ("2 mg/kg", set()),
+    ],
+)
+def test_qualifiers(text: str, expected: set[str]) -> None:
+    assert qualifiers(text) == expected
+
+
+def test_content_words_drop_negations_but_keep_words_that_change_meaning() -> None:
+    assert content_words("do not give before surgery") == {"befor", "surgery"}

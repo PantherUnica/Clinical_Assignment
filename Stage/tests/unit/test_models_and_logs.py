@@ -35,9 +35,9 @@ def test_fake_provider_is_deterministic_and_records_usage() -> None:
 
 @pytest.mark.safety
 def test_external_provider_cannot_be_built_while_disabled() -> None:
-    assert registered()["deepinfra"] is True
     with pytest.raises(ExternalProviderDisabledError):
         build_provider("deepinfra", make(allow_external_providers=False))
+    assert registered()["deepinfra"] is True  # providers register on the first build
 
 
 def test_external_provider_builds_only_when_enabled() -> None:

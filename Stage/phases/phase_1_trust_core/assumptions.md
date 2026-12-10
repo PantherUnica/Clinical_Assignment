@@ -33,6 +33,24 @@ in an earlier sentence ("Not for use in cats.") never sets the scope of a later 
 Synthetic adversarial passages are committed (`evals/safety/`). Claim sets built from the PoC runs
 contain book text, so they live in `%LOCALAPPDATA%\vetai\evals\` with committed manifests.
 
+## P1-D5 · How the claim sets are split
+
+By book and chapter, about 30% held out, by a seeded hash. Two exceptions: a chapter of more than 100
+passages (an A-to-Z drug list) and an unnamed chapter are split by blocks of 10 pages, or one book's whole
+drug list would land on one side. Claims that share a chapter or block stay together.
+
+## P1-D6 · Every word of a claim must be in its quote (threshold 1.00)
+
+Measured on the development set: at 0.75 the verifier let 106 wrong claims through, at 1.00 one (and that
+one is true), for 79 more good claims refused of 749. A wrong claim can harm an animal and a refused one
+cannot, so the strictest setting is used.
+
+## P1-D7 · Written answers cite at the end of each sentence
+
+A sentence is kept only if it ends with its markers and every claim it cites supports the whole sentence.
+A marker in the middle is refused: code cannot tell which words it covers. The Phase 3 writer's prompt must
+ask for this. If no sentence survives, the verified claims are listed as they are.
+
 ## Assumptions
 
 | ID | Assumption | If wrong |

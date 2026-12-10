@@ -8,7 +8,7 @@ that cross phases. `python plot.py` reads both tables below. Keep the column lay
 | Phase | Name | Folder | Status | Exit test |
 |---|---|---|---|---|
 | P0 | Foundation | phases/phase_0_foundation | VERIFIED | Stack starts with one command; checks pass; stub query answered and reconstructed from audit |
-| P1 | Trust core and evaluation | phases/phase_1_trust_core | IN_PROGRESS | Every adversarial claim rejected; identical verdicts on repeat; error rates reported |
+| P1 | Trust core and evaluation | phases/phase_1_trust_core | CHANGES_REQUESTED | Every adversarial claim rejected; identical verdicts on repeat; error rates reported |
 | P2 | Knowledge foundation | phases/phase_2_knowledge | TODO | Retrieval beats the 69% PoC baseline; every passage opens to its page; no unreviewed drug row served |
 | P3 | Local model and fine-tuning | phases/phase_3_model | TODO | Written comparison; tuned model ships only if it beats its base with zero safety failures |
 | P4 | Clinical intelligence | phases/phase_4_clinical | TODO | Cat kidney disease flow runs end to end; safety scenarios S-1 to S-10 pass |

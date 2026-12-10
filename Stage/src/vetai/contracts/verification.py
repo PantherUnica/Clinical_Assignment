@@ -36,12 +36,19 @@ class RejectReason(StrEnum):
     SPECIES_NOT_IN_SOURCE = "species_not_in_source"
     NEGATION_MISMATCH = "negation_mismatch"
     ADDED_CONTENT = "added_content"
+    UNREADABLE_NUMBER = "unreadable_number"
+    QUALIFIER_DROPPED = "qualifier_dropped"
+    DOSE_NOT_BOUND = "dose_not_bound"
+    NOT_ENTAILED = "not_entailed"
+    UNCITED = "uncited"
+    MUST_BE_QUOTED = "must_be_quoted"
+    NO_CLEAR_CONTEXT = "no_clear_context"
 
 
 class VerifierConfig(Strict):
     """Settings that change verdicts. Values are chosen on the development set only (P1-T08.1)."""
 
-    min_coverage: float = Field(default=0.75, ge=0.0, le=1.0)
+    min_coverage: float = Field(default=1.0, ge=0.0, le=1.0)
     dose_min_coverage: float = Field(default=1.0, ge=0.0, le=1.0)
 
 

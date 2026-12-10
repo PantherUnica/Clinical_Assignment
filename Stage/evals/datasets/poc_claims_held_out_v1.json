@@ -1,0 +1,19 @@
+{
+  "name": "poc_claims_held_out_v1",
+  "version": 1,
+  "split": "held_out",
+  "location": "local",
+  "cases": {
+    "path": "poc_claims_v1/held_out/cases.jsonl",
+    "sha256": "656be902b40e7e4c2008001717ea1115bdf805a347ea416c74ae853dfeb74aad",
+    "rows": 370
+  },
+  "passages": {
+    "path": "poc_claims_v1/held_out/passages.jsonl",
+    "sha256": "e46a4e0d347d46f74b001db1d1955f2f28731cde4584ac299a7b8e3c86028114",
+    "rows": 134
+  },
+  "origin": "Claims the PoC gate accepted in its saved runs, with the passage each cites. The expected verdict is the PoC's, not a vet's. Quotes were chosen by code.",
+  "licence": "NOT CLEARED: book text. Measure the verifier only; never train on it.",
+  "created": "2026-12-10"
+}

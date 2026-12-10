@@ -2,14 +2,12 @@
 
 ## Now
 
-- **Active phase:** P0 Foundation, built and reviewed, **waiting for the user's approval**. Exit report:
-  `evals/reports/phase_0_exit.md`. Task status: `phases/phase_0_foundation/tasks.md`.
-- **Phase 0 exit test:** met on 2026-11-29, twice (before and after the security fixes): one-command
-  start, all checks pass, a live query rebuilt from the audit trail.
-- **Security review:** 12 findings, all fixed except SHA-pinning of the CI actions (ST-5). A re-review
-  verified the fixes; its one incomplete point (restore order) and its test gaps were then fixed too.
-- **Waiting on the user:** approval of Phase 0 (rules wording, ADR-001 to ADR-009 under ST-4, the audit
-  fail-closed rule ST-3), decisions ST-5, ST-6, ST-7, and running the git commands.
+- **Active phase:** P1 Trust core, built, but **an independent review found the verifier unsafe**; not ready
+  to approve. Findings: `phases/phase_1_trust_core/notes.md`. Exit report (corrected):
+  `evals/reports/phase_1_exit.md`. Task status: `phases/phase_1_trust_core/tasks.md`.
+- **Open in Phase 1:** P1-T05.6 (the entailment model needs approval to install and download) and P1-T09.2
+  (needs a vet, VET-1).
+- **Waiting on the user:** how to fix the verifier, and the older decisions ST-3 to ST-7.
 
 ## Done
 
@@ -25,6 +23,8 @@
   pipeline, FastAPI service, `check.ps1`, `up.ps1`, CI workflow.
 - 2026-11-29: separate security and safety review (sub-agent): 12 findings fixed; re-review run; its
   remaining points fixed. Details in `phases/phase_0_foundation/notes.md`.
+
+- 2026-12-09: user asked to start Phase 1. 2026-12-10: Phase 1 built; details in its `notes.md`.
 
 ## Environment facts
 
@@ -67,10 +67,10 @@
 
 ## Next
 
-1. The user reviews the exit report and runs the git commands.
-2. On approval: plan Phase 1 (trust core and evaluation) in full task cards.
+1. The user chooses how to fix the verifier; it is fixed and reviewed again.
+2. On approval of Phase 1: plan Phase 2 (knowledge foundation) in full task cards.
 
 ## Resume checkpoint
 
-Read `CLAUDE.md`, then this file, then `phases/phase_0_foundation/tasks.md` and `notes.md`, then run
+Read `CLAUDE.md`, then this file, then `phases/phase_1_trust_core/tasks.md` and `notes.md`, then run
 `python plot.py`. Start the stack with `.\scripts\up.ps1`; verify with `.\scripts\check.ps1`.

@@ -44,6 +44,14 @@ REQUIRED_CATEGORIES = {
     "fabricated_quote",
     "fake_citation",
     "injected_instructions",
+    "quote_cut_short",
+    "removed_contraindication",
+    "opposite_word",
+    "unreadable_number",
+    "dropped_qualifier",
+    "dropped_limit",
+    "dose_moved",
+    "comparator_changed",
 }
 
 

@@ -13,8 +13,8 @@ flowchart LR
   classDef CHANGES_REQUESTED fill:#FFF3E0,stroke:#EF6C00,color:#E65100;
   classDef BLOCKED fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
-  P0["P0 Foundation<br/>22/29 tasks verified"]:::IN_REVIEW
-  P1["P1 Trust core and evaluation<br/>not planned yet"]:::TODO
+  P0["P0 Foundation<br/>29/29 tasks verified"]:::VERIFIED
+  P1["P1 Trust core and evaluation<br/>0/27 tasks verified"]:::CHANGES_REQUESTED
   P2["P2 Knowledge foundation<br/>not planned yet"]:::TODO
   P3["P3 Local model and fine-tuning<br/>not planned yet"]:::TODO
   P4["P4 Clinical intelligence<br/>not planned yet"]:::TODO
@@ -44,7 +44,7 @@ flowchart LR
   AUTH_1 -.-> P5
 ```
 
-## 2. Active phase: P0 Foundation (tasks and dependencies)
+## 2. Active phase: P1 Trust core and evaluation (tasks and dependencies)
 
 ```mermaid
 flowchart TD
@@ -54,89 +54,87 @@ flowchart TD
   classDef CHANGES_REQUESTED fill:#FFF3E0,stroke:#EF6C00,color:#E65100;
   classDef BLOCKED fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
-  subgraph P0_T01["P0-T01 Working system"]
-    P0_T01_1["P0-T01.1<br/>Repo rules: CLAUDE.md, ground_rules.md"]:::IN_REVIEW
-    P0_T01_2["P0-T01.2<br/>Stage files: CLAUDE, ground, assumptions, no"]:::IN_REVIEW
-    P0_T01_3["P0-T01.3<br/>Phase files: README and Phase 0 folder"]:::IN_REVIEW
-    P0_T01_4["P0-T01.4<br/>plot.py and flow diagrams"]:::VERIFIED
+  subgraph P1_T01["P1-T01 Evaluation harness"]
+    P1_T01_1["P1-T01.1<br/>Metrics: retrieval, citation, verifier rates"]:::IN_REVIEW
+    P1_T01_2["P1-T01.2<br/>Dataset manifests and hash check"]:::IN_REVIEW
+    P1_T01_3["P1-T01.3<br/>PoC baseline record"]:::IN_REVIEW
+    P1_T01_4["P1-T01.4<br/>Verifier evaluation runner"]:::IN_REVIEW
   end
-  subgraph P0_T02["P0-T02 Decisions and traceability"]
-    P0_T02_1["P0-T02.1<br/>Decision records (ADR-001 to ADR-009)"]:::IN_REVIEW
-    P0_T02_2["P0-T02.2<br/>Open decisions list with owners"]:::VERIFIED
-    P0_T02_3["P0-T02.3<br/>Requirement traceability CSV and check"]:::VERIFIED
-    P0_T02_4["P0-T02.4<br/>Risk and licence registers"]:::VERIFIED
+  subgraph P1_T02["P1-T02 Data splits"]
+    P1_T02_1["P1-T02.1<br/>Development and held-out claim sets, split b"]:::IN_REVIEW
+    P1_T02_2["P1-T02.2<br/>Freeze the held-out set"]:::IN_REVIEW
+    P1_T02_3["P1-T02.3<br/>Seen questions and leakage check"]:::IN_REVIEW
   end
-  subgraph P0_T03["P0-T03 Toolchain"]
-    P0_T03_1["P0-T03.1<br/>Python 3.12 environment via uv, outside OneD"]:::VERIFIED
-    P0_T03_2["P0-T03.2<br/>pyproject and lock file"]:::VERIFIED
-    P0_T03_3["P0-T03.3<br/>Quality tools: ruff, mypy, pytest markers"]:::VERIFIED
-    P0_T03_4["P0-T03.4<br/>Repo hygiene: gitignore, env example, secret"]:::VERIFIED
+  subgraph P1_T03["P1-T03 Adversarial safety set"]
+    P1_T03_1["P1-T03.1<br/>Synthetic adversarial set, failing tests fir"]:::IN_REVIEW
+    P1_T03_2["P1-T03.2<br/>Mutations of real claims"]:::CHANGES_REQUESTED
   end
-  subgraph P0_T04["P0-T04 Local services"]
-    P0_T04_1["P0-T04.1<br/>Postgres 16 with pgvector in Docker"]:::VERIFIED
-    P0_T04_2["P0-T04.2<br/>Four separated databases and least-privilege"]:::VERIFIED
-    P0_T04_3["P0-T04.3<br/>Versioned migrations"]:::VERIFIED
-    P0_T04_4["P0-T04.4<br/>Backup and restore scripts"]:::VERIFIED
+  subgraph P1_T04["P1-T04 Text normalisation"]
+    P1_T04_1["P1-T04.1<br/>Text cleanup with position map"]:::IN_REVIEW
+    P1_T04_2["P1-T04.2<br/>Clinical tokens: quantities, units, frequenc"]:::CHANGES_REQUESTED
   end
-  subgraph P0_T05["P0-T05 Contracts and configuration"]
-    P0_T05_1["P0-T05.1<br/>Typed settings"]:::VERIFIED
-    P0_T05_2["P0-T05.2<br/>Response contract"]:::VERIFIED
-    P0_T05_3["P0-T05.3<br/>Internal contracts: claim, citation, child r"]:::VERIFIED
-    P0_T05_4["P0-T05.4<br/>Model gateway interface with fake provider"]:::VERIFIED
+  subgraph P1_T05["P1-T05 Verifier v2"]
+    P1_T05_1["P1-T05.1<br/>Verdict contract and source checks"]:::CHANGES_REQUESTED
+    P1_T05_2["P1-T05.2<br/>Quote check"]:::IN_REVIEW
+    P1_T05_3["P1-T05.3<br/>Fact binding: quantities, route, frequency, "]:::CHANGES_REQUESTED
+    P1_T05_4["P1-T05.4<br/>Negation polarity"]:::CHANGES_REQUESTED
+    P1_T05_5["P1-T05.5<br/>Added-content check"]:::CHANGES_REQUESTED
+    P1_T05_6["P1-T05.6<br/>Entailment model, reject only, pinned"]:::BLOCKED
+    P1_T05_7["P1-T05.7<br/>Gate assembly, version and config hash"]:::CHANGES_REQUESTED
   end
-  subgraph P0_T06["P0-T06 Audit and logging"]
-    P0_T06_1["P0-T06.1<br/>Append-only, hash-chained audit schema"]:::VERIFIED
-    P0_T06_2["P0-T06.2<br/>Audit writer, fail closed, reconstruction"]:::VERIFIED
-    P0_T06_3["P0-T06.3<br/>Structured logs with redaction"]:::VERIFIED
+  subgraph P1_T06["P1-T06 Output re-check"]
+    P1_T06_1["P1-T06.1<br/>Sentence re-check of written text"]:::CHANGES_REQUESTED
+    P1_T06_2["P1-T06.2<br/>Context strip and extractive mode"]:::CHANGES_REQUESTED
   end
-  subgraph P0_T07["P0-T07 Walking skeleton"]
-    P0_T07_1["P0-T07.1<br/>FastAPI service: health, ready, query endpoi"]:::VERIFIED
-    P0_T07_2["P0-T07.2<br/>Stub query end to end with reconstruction"]:::VERIFIED
+  subgraph P1_T07["P1-T07 Fail closed"]
+    P1_T07_1["P1-T07.1<br/>Verifier gate in the pipeline"]:::IN_REVIEW
+    P1_T07_2["P1-T07.2<br/>Outage tests"]:::IN_REVIEW
   end
-  subgraph P0_T08["P0-T08 Checks automation"]
-    P0_T08_1["P0-T08.1<br/>Single check command"]:::VERIFIED
-    P0_T08_2["P0-T08.2<br/>CI workflow"]:::IN_REVIEW
+  subgraph P1_T08["P1-T08 Calibration"]
+    P1_T08_1["P1-T08.1<br/>False rejects on the development set; thresh"]:::IN_REVIEW
+    P1_T08_2["P1-T08.2<br/>False accepts on mutations; determinism"]:::CHANGES_REQUESTED
   end
-  subgraph P0_T09["P0-T09 Phase close"]
-    P0_T09_1["P0-T09.1<br/>Integrated review and exit report"]:::IN_REVIEW
-    P0_T09_2["P0-T09.2<br/>Handover: trackers, git commands, stop"]:::IN_REVIEW
+  subgraph P1_T09["P1-T09 Phase close"]
+    P1_T09_1["P1-T09.1<br/>Integrated review and safety review"]:::CHANGES_REQUESTED
+    P1_T09_2["P1-T09.2<br/>Vet review of a sample of verdicts"]:::BLOCKED
+    P1_T09_3["P1-T09.3<br/>Exit report and handover"]:::CHANGES_REQUESTED
   end
-  P0_T01_1 --> P0_T01_2
-  P0_T01_2 --> P0_T01_3
-  P0_T01_3 --> P0_T01_4
-  P0_T01_2 --> P0_T02_1
-  P0_T02_1 --> P0_T02_2
-  P0_T01_3 --> P0_T02_3
-  P0_T02_2 --> P0_T02_4
-  P0_T03_1 --> P0_T03_2
-  P0_T03_2 --> P0_T03_3
-  P0_T03_4 --> P0_T04_1
-  P0_T04_1 --> P0_T04_2
-  P0_T04_2 --> P0_T04_3
-  P0_T04_3 --> P0_T04_4
-  P0_T03_2 --> P0_T05_1
-  P0_T05_1 --> P0_T05_2
-  P0_T05_2 --> P0_T05_3
-  P0_T05_1 --> P0_T05_4
-  P0_T04_3 --> P0_T06_1
-  P0_T05_3 --> P0_T06_1
-  P0_T06_1 --> P0_T06_2
-  P0_T05_1 --> P0_T06_3
-  P0_T05_2 --> P0_T07_1
-  P0_T06_2 --> P0_T07_1
-  P0_T07_1 --> P0_T07_2
-  P0_T03_3 --> P0_T08_1
-  P0_T02_3 --> P0_T08_1
-  P0_T03_4 --> P0_T08_1
-  P0_T08_1 --> P0_T08_2
-  P0_T01_4 --> P0_T09_1
-  P0_T02_4 --> P0_T09_1
-  P0_T04_4 --> P0_T09_1
-  P0_T05_4 --> P0_T09_1
-  P0_T06_3 --> P0_T09_1
-  P0_T07_2 --> P0_T09_1
-  P0_T08_2 --> P0_T09_1
-  P0_T09_1 --> P0_T09_2
+  P1_T01_2 --> P1_T01_3
+  P1_T01_2 --> P1_T01_4
+  P1_T05_7 --> P1_T01_4
+  P1_T01_2 --> P1_T02_1
+  P1_T02_1 --> P1_T02_2
+  P1_T02_1 --> P1_T02_3
+  P1_T02_1 --> P1_T03_2
+  P1_T04_2 --> P1_T03_2
+  P1_T04_1 --> P1_T04_2
+  P1_T04_1 --> P1_T05_1
+  P1_T05_1 --> P1_T05_2
+  P1_T04_2 --> P1_T05_3
+  P1_T05_2 --> P1_T05_3
+  P1_T05_2 --> P1_T05_4
+  P1_T05_2 --> P1_T05_5
+  P1_T05_7 --> P1_T05_6
+  P1_T05_3 --> P1_T05_7
+  P1_T05_4 --> P1_T05_7
+  P1_T05_5 --> P1_T05_7
+  P1_T05_7 --> P1_T06_1
+  P1_T06_1 --> P1_T06_2
+  P1_T05_7 --> P1_T07_1
+  P1_T07_1 --> P1_T07_2
+  P1_T01_4 --> P1_T08_1
+  P1_T02_1 --> P1_T08_1
+  P1_T01_4 --> P1_T08_2
+  P1_T03_2 --> P1_T08_2
+  P1_T01_3 --> P1_T09_1
+  P1_T02_2 --> P1_T09_1
+  P1_T02_3 --> P1_T09_1
+  P1_T06_2 --> P1_T09_1
+  P1_T07_2 --> P1_T09_1
+  P1_T08_1 --> P1_T09_1
+  P1_T08_2 --> P1_T09_1
+  P1_T08_1 --> P1_T09_2
+  P1_T09_1 --> P1_T09_3
 ```
 
 ## 3. Finished product: how one question is answered

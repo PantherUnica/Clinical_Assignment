@@ -1,0 +1,19 @@
+{
+  "name": "poc_claims_dev_v1",
+  "version": 1,
+  "split": "dev",
+  "location": "local",
+  "cases": {
+    "path": "poc_claims_v1/dev/cases.jsonl",
+    "sha256": "2da4740b61d317c338c01af87f4086266c3e0478ddb469312957a8af886b6f8f",
+    "rows": 749
+  },
+  "passages": {
+    "path": "poc_claims_v1/dev/passages.jsonl",
+    "sha256": "dd28bd905a5b345d502edb5d90beba00679900a6056cf6d27e76822ce9e440ac",
+    "rows": 252
+  },
+  "origin": "Claims the PoC gate accepted in its saved runs, with the passage each cites. The expected verdict is the PoC's, not a vet's. Quotes were chosen by code.",
+  "licence": "NOT CLEARED: book text. Measure the verifier only; never train on it.",
+  "created": "2026-12-10"
+}

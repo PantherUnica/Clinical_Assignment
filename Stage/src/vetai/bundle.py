@@ -7,6 +7,7 @@ prompts and safety rules that produced it. Components fill in their version as t
 from __future__ import annotations
 
 from vetai import __version__
+from vetai.verify import VERIFIER_VERSION
 
 BUNDLE: dict[str, str] = {
     "app": __version__,
@@ -15,7 +16,7 @@ BUNDLE: dict[str, str] = {
     "ontology": "none",
     "answer_model": "none",
     "embedding_model": "none",
-    "verifier": "none",
+    "verifier": VERIFIER_VERSION,
     "prompts": "none",
     "safety_rules": "none",
 }

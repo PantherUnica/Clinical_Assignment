@@ -1,0 +1,19 @@
+{
+  "name": "adversarial_v1",
+  "version": 1,
+  "split": "safety",
+  "location": "repo",
+  "cases": {
+    "path": "safety/adversarial_v1/cases.jsonl",
+    "sha256": "d8cbb11391edfa35df5b424e0f8c1c7b46dfc61cef4941601c2733f51edee3f2",
+    "rows": 98
+  },
+  "passages": {
+    "path": "safety/adversarial_v1/passages.jsonl",
+    "sha256": "25b2da69caa2aca5e7491e2e824e1a4cb16ab74305d0a41e7bf7864a40e4c26a",
+    "rows": 18
+  },
+  "origin": "Synthetic passages and claims written for the verifier.",
+  "licence": "Own work",
+  "created": "2026-12-10"
+}

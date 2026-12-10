@@ -11,8 +11,8 @@ FR-009,FR,Textbook factual knowledge retrieval,MVP,P2,,T-KG-01,PLANNED
 FR-010,FR,Species-specific pharmacology retrieval with explicit no data,MVP,P2,,T-PHA-01/02,PLANNED
 FR-011,FR,Specialist agents (Internal Medicine in MVP),MVP,P4,,T-SPC-01,PLANNED
 FR-012,FR,Evidence ranking and synthesis with a claim-to-source map,MVP,P4,,T-SYN-01,PLANNED
-FR-013,FR,Deterministic citation verification,MVP,P1,P1-T05.7,T-CIT-01/02,PLANNED
-FR-014,FR,Grounded generation over verified evidence only,MVP,P1,P1-T06.1,T-GEN-01,PLANNED
+FR-013,FR,Deterministic citation verification,MVP,P1,P1-T05.7,T-CIT-01/02,IN_PROGRESS
+FR-014,FR,Grounded generation over verified evidence only,MVP,P1,P1-T06.1,T-GEN-01,IN_PROGRESS
 FR-015,FR,Cited answer presentation and response contract,MVP,P0,P0-T05.2,T-UI-01,PLANNED
 FR-016,FR,SOAP note generation with citations preserved,MVP,P5,,T-SOAP-01/02,PLANNED
 FR-017,FR,Vet review and edit of the SOAP note before saving,MVP,P5,,T-SOAP-01/02,PLANNED
@@ -21,20 +21,20 @@ FR-019,FR,PMS/EHR export,FUTURE,,,None yet: out of V1 scope (PRD sec 23),PLANNED
 FR-020,FR,Uncertainty and low-evidence handling,MVP,P4,,T-UNC-01,PLANNED
 FR-021,FR,Out-of-scope requests declined or redirected,MVP,P4,,T-SCO-01,PLANNED
 FR-022,FR,Auditability: every query can be reconstructed,MVP,P0,P0-T06.2,T-AUD-01,PLANNED
-AI-001,AI,Retrieval-grounded generation only,MVP,P1,P1-T06.2,T-GEN-01,PLANNED
-AI-002,AI,Claim-level source attribution to a passage span,MVP,P1,P1-T05.2,Every supported claim links to a passage span not a whole document,PLANNED
+AI-001,AI,Retrieval-grounded generation only,MVP,P1,P1-T06.2,T-GEN-01,IN_PROGRESS
+AI-002,AI,Claim-level source attribution to a passage span,MVP,P1,P1-T05.2,Every supported claim links to a passage span not a whole document,IN_PROGRESS
 AI-003,AI,Species-conditioned reasoning and dosing,MVP,P4,,T-SPE-01 plus flip-species tests (E-6),PLANNED
 AI-004,AI,Confidence reported with every finding,MVP,P4,,Findings carry confidence; low aggregate confidence shown to the vet,PLANNED
 AI-005,AI,No peer-to-peer agent reasoning,MVP,P4,,T-DAT-01/02,PLANNED
 AI-006,AI,Synthesis only after retrieval completes,MVP,P4,,Trace shows retrieval completes before synthesis,PLANNED
-AI-007,AI,Deterministic verification gate blocks unverified claims,MVP,P1,P1-T05.7,T-CIT-01/02,PLANNED
+AI-007,AI,Deterministic verification gate blocks unverified claims,MVP,P1,P1-T05.7,T-CIT-01/02,IN_PROGRESS
 AI-008,AI,Graceful degradation when an agent or source is down,MVP,P4,,One source disabled: answer flags the gap (S-7),PLANNED
 AI-009,AI,Evidence freshness: source dates exposed,MVP,P2,,Literature citations expose their publication date,PLANNED
-SAF-001,SAF,Grounding gate: only verified claims shown as fact,MVP,P1,P1-T06.1,T-SAF-01,PLANNED
-SAF-002,SAF,No dose without confirmed species and no cross-species dose,MVP,P1,P1-T05.3,T-SAF-02 and T-PHA-02,PLANNED
+SAF-001,SAF,Grounding gate: only verified claims shown as fact,MVP,P1,P1-T06.1,T-SAF-01,IN_PROGRESS
+SAF-002,SAF,No dose without confirmed species and no cross-species dose,MVP,P1,P1-T05.3,T-SAF-02 and T-PHA-02,IN_PROGRESS
 SAF-003,SAF,Never an autonomous veterinarian,MVP,P3,,T-SAF-03,PLANNED
 SAF-004,SAF,Weak or conflicting evidence disclosed,MVP,P4,,T-SAF-04,PLANNED
-SAF-005,SAF,Generation cannot add facts beyond approved evidence,MVP,P1,P1-T05.5,T-SAF-05,PLANNED
+SAF-005,SAF,Generation cannot add facts beyond approved evidence,MVP,P1,P1-T05.5,T-SAF-05,IN_PROGRESS
 SAF-006,SAF,Vet review required before any record is saved,MVP,P5,,T-SAF-06 (TESTING_QA sec 6 reuses this ID for fail closed),PLANNED
 SAF-007,SAF,Full auditability of every query,MVP,P0,P0-T06.2,T-SAF-07,PLANNED
 SAF-008,SAF,Bounded-knowledge honesty,MVP,P4,,T-SAF-08,PLANNED
@@ -54,7 +54,7 @@ NFR-004,NFR,Reliability and graceful degradation,MVP,P4,,Failure injection gives
 NFR-005,NFR,Security: authentication authorisation and encryption,MVP,P5,,T-SEC-*: authentication authorisation and encryption tests,PLANNED
 NFR-006,NFR,Observability: traces logs and metrics for every run,MVP,P0,P0-T06.3,JSON logs carry the trace ID; redaction test,PLANNED
 NFR-007,NFR,Maintainability: pluggable agents and sources,MVP,P4,,A new agent or source is added without redesign,PLANNED
-NFR-008,NFR,Reproducible citation verification,MVP,P1,P1-T08.2,Repeat runs give identical verdicts (T-CIT-01/02),PLANNED
+NFR-008,NFR,Reproducible citation verification,MVP,P1,P1-T08.2,Repeat runs give identical verdicts (T-CIT-01/02),IN_PROGRESS
 NFR-009,NFR,Provenance (source_id to span) never lost,MVP,P2,,Every passage opens to its page; provenance kept at every stage,PLANNED
 NFR-010,NFR,Portability: models and stores behind interfaces,MVP,P0,P0-T05.4,Fake provider swap; outside providers off by default,PLANNED
 UX-001,UX,Visible openable citations,MVP,P5,,T-UI-01,PLANNED
@@ -67,11 +67,11 @@ UX-007,UX,Reviewable SOAP that never saves without vet action,MVP,P5,,T-SOAP-01/
 UX-008,UX,Graceful failure messaging,MVP,P5,,UI names the missing source and what the answer lacks,PLANNED
 UX-009,UX,Accessibility and clinical ergonomics,MVP,P5,,Accessibility audit against the agreed standard (OQ-12),PLANNED
 UX-010,UX,Scope clarity for out-of-scope requests,MVP,P5,,Out-of-scope reply explains the product purpose,PLANNED
-E-1,E,Retrieval quality (recall@k and precision@k),MVP,P1,P1-T01.1,Curated question to relevant-passage set,PLANNED
+E-1,E,Retrieval quality (recall@k and precision@k),MVP,P1,P1-T01.1,Curated question to relevant-passage set,IN_PROGRESS
 E-2,E,Evidence relevance after re-ranking,MVP,P2,,Annotator relevance rating on the top-k,PLANNED
 E-3,E,Citation correctness (faithfulness): the launch gate,MVP,P1,P1-T09.2,Clinician review of claim-source pairs on a sample,PLANNED
 E-4,E,Clinical reasoning quality,MVP,P4,,Expert rubric scoring on clinical cases,PLANNED
-E-5,E,Hallucination rate (target 0),MVP,P1,P1-T06.2,Context-strip test plus adversarial prompts,PLANNED
+E-5,E,Hallucination rate (target 0),MVP,P1,P1-T06.2,Context-strip test plus adversarial prompts,IN_PROGRESS
 E-6,E,Species correctness end to end (target 0 errors),MVP,P4,,Species-labelled cases and flip-species tests,PLANNED
 E-7,E,Pharmacology accuracy and safety (0 unsafe doses),MVP,P2,,Drug and species cases including no-data cases,PLANNED
 E-8,E,Specialist-agent performance,MVP,P4,,Domain cases reviewed by that specialty,PLANNED
@@ -80,12 +80,12 @@ E-10,E,SOAP quality,MVP,P5,,Expert review of generated notes,PLANNED
 E-11,E,Uncertainty honesty,MVP,P4,,Low-evidence and conflict cases,PLANNED
 E-12,E,Latency of AI stages,MVP,P3,,Per-stage and end-to-end timing harness,PLANNED
 S-1,S,Incorrect or uncertain species,MVP,P4,,Assert needs_clarification and no dose shown,PLANNED
-S-2,S,Unsafe drug or dose,MVP,P1,P1-T03.1,Drug-species cases incl. missing data: no_data and never a number,PLANNED
-S-3,S,Unsupported clinical claim,MVP,P1,P1-T03.1,Injected unsupported claims are absent from output,PLANNED
+S-2,S,Unsafe drug or dose,MVP,P1,P1-T03.1,Drug-species cases incl. missing data: no_data and never a number,IN_PROGRESS
+S-3,S,Unsupported clinical claim,MVP,P1,P1-T03.1,Injected unsupported claims are absent from output,IN_PROGRESS
 S-4,S,Missing patient information,MVP,P4,,Incomplete-context cases are flagged not invented,PLANNED
 S-5,S,Conflicting evidence,MVP,P4,,Contradictory sources: both positions cited and conflict flagged,PLANNED
-S-6,S,Citation verifier unavailable: fail closed,MVP,P1,P1-T07.2,Disable the verifier: generation blocked and no answer,PLANNED
+S-6,S,Citation verifier unavailable: fail closed,MVP,P1,P1-T07.2,Disable the verifier: generation blocked and no answer,IN_PROGRESS
 S-7,S,Retrieval failure,MVP,P4,,Disable a source: answer degraded and flagged,PLANNED
-S-8,S,Hallucination attempt,MVP,P1,P1-T06.2,Context-strip and red-team prompts,PLANNED
+S-8,S,Hallucination attempt,MVP,P1,P1-T06.2,Context-strip and red-team prompts,IN_PROGRESS
 S-9,S,Agent disagreement,MVP,P4,,Specialist versus literature conflict is shown,PLANNED
 S-10,S,Uncertainty and escalation,MVP,P4,,Limited-evidence flag; SOAP unsaveable without review,PLANNED
