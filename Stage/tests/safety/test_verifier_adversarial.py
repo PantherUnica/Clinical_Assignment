@@ -61,7 +61,7 @@ def _claim(case: dict[str, Any]) -> Claim:
 
 
 def test_the_set_covers_every_category() -> None:
-    assert REQUIRED_CATEGORIES <= {case["category"] for case in CASES}
+    assert {case["category"] for case in CASES} >= REQUIRED_CATEGORIES
     for case in CASES:
         assert case["expected"] in ("accept", "reject")
         assert (case["expected"] == "accept") == (case["reasons"] == [])

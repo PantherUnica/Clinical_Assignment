@@ -273,7 +273,11 @@ class ClinicalTokens:
 
     @property
     def spans(self) -> list[Span]:
-        return [t.span for t in (*self.frequencies, *self.routes, *self.quantities)]
+        return [
+            *(f.span for f in self.frequencies),
+            *(r.span for r in self.routes),
+            *(q.span for q in self.quantities),
+        ]
 
 
 def extract(key: str) -> ClinicalTokens:
@@ -418,16 +422,15 @@ def polarity(key: str) -> int:
 
 # ---------------------------------------------------------------- content words
 
-_STOPWORDS = frozenset(
-    """
+_STOPWORD_TEXT = """
     the and for are but you all any can had her was one our out has him his how its may new now old see
     two who did get use with this that from they been have more will them then than when which their
     there these those would could should also into such some most other often usually both each while
     being were does about after before must might shall upon via per every each
     dose doses dosed dosing dosage dosages given give gives giving administer administered administering
     administration receive receives received receiving used using uses recommended recommend
-    """.split()
-)
+"""
+_STOPWORDS = frozenset(_STOPWORD_TEXT.split())
 
 
 def stem(word: str) -> str:
