@@ -65,6 +65,13 @@ def test_the_structured_dose_must_be_the_one_in_the_text() -> None:
     assert reasons(claim(DOSE_TEXT, DOSE_TEXT, species=Species.DOG, dose=dose(amount_min=3)))
 
 
+def test_a_second_dose_in_the_text_disagrees_with_the_structured_one() -> None:
+    text = "Dogs: fictozolam 2 mg/kg PO or 9 mg/kg PO."
+    passage = Passage(source_id="syn", text=text)
+    two = claim(text, text, species=Species.DOG, dose=dose())
+    assert RejectReason.DOSE_NOT_BOUND in verify_claims([two], [passage]).verdicts[0].reasons
+
+
 @pytest.mark.parametrize("duration", ["5 days", "15 weeks", "for life"])
 def test_a_duration_the_quote_does_not_give_is_refused(duration: str) -> None:
     assert RejectReason.QUANTITY_NOT_IN_QUOTE in reasons(

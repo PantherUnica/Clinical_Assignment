@@ -181,6 +181,7 @@ WRONG: dict[str, tuple[str, str | None, str, str | None, str]] = {
 # refused outright. Pinned, so that a change in either direction is seen.
 SHOWN = {
     "contra-indicated",
+    "drug heading",
     "heading on its own line",
     "line wrap",
     "species",

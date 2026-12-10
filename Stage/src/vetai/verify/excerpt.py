@@ -81,7 +81,7 @@ _WARN = re.compile(
 _WARN_HEAD = re.compile(
     r"contra-?\s?indicat|toxic|overdos|\bld ?50|warning|precaution|adverse|side effects?|poison"
 )
-_FINISHED = re.compile(r"[.!?:;)\]\"'”]\s*$")
+_FINISHED = re.compile(r"[.!?][)\]\"'\N{RIGHT DOUBLE QUOTATION MARK}]*\s*$")
 _BRACKETED = re.compile(r"\[[^\]a-z]*\d[^\]a-z]*\]", re.IGNORECASE)
 # A section of a book that is not a drug's name, so it does not say which drug a dose is for.
 _NOT_A_DRUG = re.compile(r"\s*(?:chapter\b|\d)", re.IGNORECASE)
@@ -175,6 +175,18 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
             return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)
         start = max(a for a, _ in sentences if a <= before[-1])
 
+    # A dose whose drug the words shown do not name may belong to a drug named earlier. It is shown only
+    # with everything before it, and only if that is doses for other species of the same drug.
+    if holds_a_dose(text[start:end]):
+        drug = _drug(prepared, claim)
+        if drug is None:
+            return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)
+        if not re.search(rf"\b{re.escape(drug)}\b", prepared.key[start:end]):
+            earlier = [text[a:b] for a, b in sentences if b <= max(place.start, start)]
+            if not all(_names_species(sentence.partition(":")) for sentence in earlier):
+                return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)
+            start = 0
+
     cut = ""
     bullet = _BULLET.search(text, place.end, end)
     if end - start > MAX_CHARS and bullet:
@@ -194,11 +206,10 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
     if unreadable_number(key):
         return Excerpt(reason=RejectReason.UNREADABLE_NUMBER)
     named = {m.species for m in species_mentions(key)}
-    if holds_a_dose(key):
-        if asked is None:
-            return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)  # no dose without a confirmed species
-        if not _drug_is_clear(prepared, claim, key, text[:start]):
-            return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)
+    if holds_a_dose(key) and asked is None:
+        return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)  # no dose without a confirmed species
+    if len(key.split()) < 4 and not holds_a_dose(key):
+        return Excerpt(reason=RejectReason.NO_CLEAR_CONTEXT)  # "Renal disease." says nothing by itself
     if not named and asked is not None:
         # Nothing here names a species: the last one named before may be another one.
         before_species = [m.species for m in species_mentions(prepared.key[:start])]
@@ -209,19 +220,21 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
     return Excerpt(text=shown)
 
 
-def _drug_is_clear(prepared: PreparedPassage, claim: Claim, key: str, before: str) -> bool:
-    """Whether it is clear which drug a dose is for: named in the words shown, or nothing but headings
-    come before it in the passage. Any other sentence before it may be about another drug."""
+def _drug(prepared: PreparedPassage, claim: Claim) -> str | None:
+    """The first word of the drug a dose is for: the claim's own field, or the section's name."""
+    section = prepared.passage.section or ""
     if claim.dose is not None:
-        name = match_key(normalise(claim.dose.drug).text)
+        name = claim.dose.drug
+    elif _NOT_A_DRUG.match(section):
+        return None
     else:
-        name = prepared.section_key
-        if not name.strip() or _NOT_A_DRUG.match(prepared.passage.section or ""):
-            return False
-    word = re.search(r"[a-z]{4,}", name)
-    if word and re.search(rf"\b{word.group(0)}\b", key):
-        return True
-    return re.search(r"[.!?](?:\s|$)", before) is None
+        name = section
+    word = re.search(r"[a-z]{4,}", match_key(normalise(name).text))
+    return word.group(0) if word else None
+
+
+def _names_species(label: tuple[str, str, str]) -> bool:
+    return label[1] == ":" and bool(species_mentions(match_key(label[0])))
 
 
 def _headings(text: str, start: int, place: Span) -> list[Span]:
@@ -262,7 +275,7 @@ def holds_a_dose(text: str) -> bool:
 # Anything about a dose, a warning or what to do. Deliberately wide: the cost of a wrong match is a
 # quotation where a rewording would have done.
 _RISK = re.compile(
-    r"[^\x00-\x7f]|\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|double|twice|once|daily"
+    r"[^\x00-\x7f]|[\d<>=+%]|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|double|twice|once|daily"
     r"|hourly|weekly|monthly|oral|animals?|patients?|breeds?|myth|die[ds]?|may|can|could|must|should|use[ds]?"
     r"|gives?n?|safe|safely)\b"
     r"|\b(?:dos(?:e|ing|age)|tablet|capsule|drop|intra|inject|infus|warn|caution|danger|death|dead|fatal|toxi"
