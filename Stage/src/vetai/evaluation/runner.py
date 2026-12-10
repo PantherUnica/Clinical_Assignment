@@ -8,10 +8,13 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
+from vetai.contracts import Species
 from vetai.contracts.verification import VerifierConfig
 from vetai.evaluation.datasets import Case, ClaimSet
 from vetai.evaluation.metrics import Outcome, VerifierRates, verifier_rates
 from vetai.evaluation.mutate import mutations
+from vetai.text import match_key
+from vetai.text.clinical import species_mentions
 from vetai.verify import VERIFIER_VERSION, config_hash
 from vetai.verify.excerpt import book_words
 from vetai.verify.gate import verify_prepared
@@ -54,7 +57,10 @@ def shown(claim_set: ClaimSet, cases: list[Case]) -> dict[str, int]:
     for case in cases:
         verdict = verify_prepared(case.labelled_claim, prepared, VerifierConfig())
         if verdict.verified and verdict.source_id is not None:
-            reason = book_words(prepared[verdict.source_id], case.claim).reason
+            # Asked about the animal the claim names; a claim naming both is asked about a dog.
+            named = {m.species for m in species_mentions(match_key(case.claim.text))}
+            asked = next((s for s in Species if s.value in named), None)
+            reason = book_words(prepared[verdict.source_id], case.claim, asked).reason
             counts["shown" if reason is None else reason.value] += 1
     return dict(sorted(counts.items()))
 

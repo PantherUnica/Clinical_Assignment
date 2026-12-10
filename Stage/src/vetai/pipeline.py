@@ -34,7 +34,7 @@ from vetai.contracts.response import (
 from vetai.contracts.verification import Passage, RejectReason, VerificationResult
 from vetai.logs import log_event, trace_id_var
 from vetai.verify import DeterministicVerifier, Verifier
-from vetai.verify.excerpt import book_words
+from vetai.verify.excerpt import book_words, holds_a_dose, warns
 from vetai.verify.prepare import prepare
 from vetai.verify.recheck import Removed, recheck
 
@@ -177,8 +177,17 @@ def _verified_response(
         result = verify(draft.claims, draft.passages)
         audit.record(trace_id, "verification", result.audit_payload())
         shown, withheld = _book_sentences(request, draft, result)
-        if not shown:
-            audit.record(trace_id, "output_recheck", {"mode": "nothing_shown", "withheld": withheld})
+        # A dose is not shown if a claim that warns, about the same source, could not be.
+        hidden = {w["claim_id"] for w in withheld} | {v.claim_id for v in result.verdicts if not v.verified}
+        warning_lost = any(holds_a_dose(s.text) for s in shown) and any(
+            c.claim_id in hidden
+            and warns(f"{c.text} {c.quote}")
+            and set(c.source_ids) & {s.passage.source_id for s in shown}
+            for c in draft.claims
+        )
+        if not shown or warning_lost:
+            mode = "warning_withheld" if warning_lost else "nothing_shown"
+            audit.record(trace_id, "output_recheck", {"mode": mode, "withheld": withheld})
             return NoEvidenceResponse(trace_id=trace_id, message=NO_VERIFIED_MESSAGE)
         lines: list[str] = []
         order: list[int] = []
@@ -207,7 +216,8 @@ def _verified_response(
         if i not in order:
             order.append(i)
             name = " ".join((shown[i].passage.section or "").split())
-            section = f"{name}: " if name else ""
+            # A bracket in a section's name must not read as a marker.
+            section = f"{name.replace('[', '(').replace(']', ')')}: " if name else ""
             lines.append(f"- {section}\u201c{shown[i].text}\u201d [{len(order)}]")
     audit.record(
         trace_id,

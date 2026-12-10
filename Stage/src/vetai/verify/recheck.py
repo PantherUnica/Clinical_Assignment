@@ -21,7 +21,7 @@ Verify = Callable[[Sequence[Claim], Sequence[Passage]], VerificationResult]
 
 # A sentence ends at . ! or ? (and its markers) before a capital letter, but not at "p.o.".
 _SENTENCE_END = re.compile(r"(?<![A-Za-z]\.[A-Za-z])[.!?](?:\s*\[\d{1,3}\])*(?=\s+[A-Z])")
-_MARKS = re.compile(r"\[\d{1,3}\][\s\[\]\d]*[.!?]?$")
+_MARKS = re.compile(r"\[\d{1,3}\](?:\s*\[\d{1,3}\])*\s*[.!?]?$")
 MAX_TEXT = 20_000
 MAX_SENTENCE = 2_000  # Claim.text limit
 

@@ -65,14 +65,33 @@ _ABBREVIATIONS = frozenset(
     ]
 )
 _BULLET = re.compile(r"(?<=\s)r(?=\s)|[•▪●◦\x07]|\n\s*[-*](?=\s)")
-# A sentence that leans on the one before it.
+# A sentence that leans on the one before it, such as "It must not ..." or "(Do not use in collies.)".
 _LEANS = re.compile(
-    r"(?:It|This|That|These|Those|They|Such|However|Therefore|Thus|Also|But|Instead|Otherwise|Alternatively"
-    r"|In addition|In these|In this|In such|If so|If not|Except|Unless|Do not|Not|No|Never|Avoid"
-    r"|Contraindicated|Caution|Warning|Only|Withhold|Stop)\b"
+    r"[\s(\"']*(?:It|This|That|These|Those|They|Such|However|Therefore|Thus|Also|But|Instead|Otherwise"
+    r"|Alternatively|In addition|In these|In this|In such|If so|If not|If this|Except|Unless|Only)\b",
+    re.IGNORECASE,
 )
-_FINISHED = re.compile(r"[.!?:;)\]\"'\u201d]\s*$")
-_BRACKETED = re.compile(r"\[[\d\s,\-]+\]")
+# A sentence beside the quote that warns: it may be about the quote, so it is shown too.
+_WARN = re.compile(
+    r"contra-?\s?indicat|toxic|overdos|lethal|fatal|ld ?50|warning|precaution|caution|danger|\bdeaths?\b"
+    r"|\bdie[sd]?\b|obsolete|poison|harm|unsafe|adverse|side effect|withh|discontinu|\bstop\b|withdraw"
+    r"|banned|\binstead\b|alternativ|\bexcept\b"
+)
+# A heading that turns round everything under it.
+_WARN_HEAD = re.compile(
+    r"contra-?\s?indicat|toxic|overdos|\bld ?50|warning|precaution|adverse|side effects?|poison"
+)
+_FINISHED = re.compile(r"[.!?:;)\]\"'”]\s*$")
+_BRACKETED = re.compile(r"\[[^\]a-z]*\d[^\]a-z]*\]", re.IGNORECASE)
+# A section of a book that is not a drug's name, so it does not say which drug a dose is for.
+_NOT_A_DRUG = re.compile(r"\s*(?:chapter\b|\d)", re.IGNORECASE)
+
+
+def warns(text: str) -> bool:
+    """True if the text warns, forbids or limits, in any wording the code knows."""
+    key = match_key(normalise(text).text)
+    return bool(_WARN.search(key) or cue_words(key) or limits(key))
+
 
 # ---------------------------------------------------------------- headings
 
@@ -113,33 +132,56 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
         return Excerpt(reason=RejectReason.INSTRUCTION_IN_SOURCE)
 
     starts = _sentence_starts(text)
-    first = max(i for i, s in enumerate(starts) if s <= place.start)
-    while first > 0 and _LEANS.match(text[starts[first] :].lstrip()):
-        first -= 1
-    start = starts[first]
-    for m in SECTION_HEADING.finditer(text, start, place.start + 1):
-        start = m.start()  # a section heading in capitals ends whatever came before it
+    sentences = list(zip(starts, [*starts[1:], len(text)], strict=True))
+    first = max(i for i, (a, _) in enumerate(sentences) if a <= place.start)
+    last = max(i for i, (a, _) in enumerate(sentences) if a < place.end)
 
-    after = [s for s in starts if s >= place.end]
-    while after and _LEANS.match(text[after[0] :].lstrip()):
-        after.pop(0)  # "Do not give it to cats." belongs with the sentence before
-    end = after[0] if after else len(text)
+    start = sentences[first][0]
+    for m in SECTION_HEADING.finditer(text, start, place.start + 1):
+        if not warns(text[start : m.start()]):
+            start = m.start()  # a section heading in capitals ends whatever came before it
+    if start == sentences[first][0]:
+        # Neighbours that lean on the sentence, or warn, are shown with it.
+        while first > 0 and (
+            _LEANS.match(text[sentences[first][0] :]) or warns(text[slice(*sentences[first - 1])])
+        ):
+            first -= 1
+        start = sentences[first][0]
+    while last + 1 < len(sentences):
+        following = text[slice(*sentences[last + 1])]
+        if not (_LEANS.match(following) or warns(following)):
+            break
+        last += 1
+    end = sentences[last][1]
+
+    # Everything under "Toxic doses:" or "Contraindications" is shown with it.
+    head = max((m.start() for m in _WARN_HEAD.finditer(prepared.key, 0, place.start)), default=None)
+    if head is not None:
+        later = [
+            m
+            for m in SECTION_HEADING.finditer(text, head, place.start)
+            if not _WARN_HEAD.search(match_key(m.group(0)))
+        ]
+        if not later:
+            start = min(start, max(a for a, _ in sentences if a <= head))
 
     # A dose is shown with everything back to the species it stands under.
-    if _holds_a_dose(prepared.key[start:end]) and not species_mentions(prepared.key[start:end]):
+    if holds_a_dose(prepared.key[start:end]) and not species_mentions(prepared.key[start:end]):
         before = [m.span.start for m in species_mentions(prepared.key[:start])]
         if not before:
             return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)
         # A heading in between may be for a species the code does not know ("Hens:").
         if any(before[-1] < m.start() for m in _HEADING.finditer(text, 0, place.start)):
             return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)
-        start = max(s for s in starts if s <= before[-1])
+        start = max(a for a, _ in sentences if a <= before[-1])
 
     cut = ""
     bullet = _BULLET.search(text, place.end, end)
     if end - start > MAX_CHARS and bullet:
+        if warns(text[bullet.start() : end]):
+            return Excerpt(reason=RejectReason.NO_CLEAR_CONTEXT)
         end, cut = bullet.start(), " …"
-    if end - start > MAX_CHARS or (start == 0 and not text[0].isupper()):
+    if end - start > MAX_CHARS or (start == 0 and (not text[0].isupper() or _LEANS.match(text))):
         return Excerpt(reason=RejectReason.NO_CLEAR_CONTEXT)
     if end == len(text) and not _FINISHED.search(text):
         return Excerpt(reason=RejectReason.NO_CLEAR_CONTEXT)  # the passage stops in mid-sentence
@@ -152,12 +194,34 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
     if unreadable_number(key):
         return Excerpt(reason=RejectReason.UNREADABLE_NUMBER)
     named = {m.species for m in species_mentions(key)}
-    # The vet must see which drug a dose is for: the section names it, or the verifier checked its name.
-    if _holds_a_dose(key) and claim.dose is None and not prepared.section_key.strip():
-        return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)
+    if holds_a_dose(key):
+        if asked is None:
+            return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)  # no dose without a confirmed species
+        if not _drug_is_clear(prepared, claim, key, text[:start]):
+            return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)
+    if not named and asked is not None:
+        # Nothing here names a species: the last one named before may be another one.
+        before_species = [m.species for m in species_mentions(prepared.key[:start])]
+        if before_species and before_species[-1] != asked.value:
+            return Excerpt(reason=RejectReason.SPECIES_MISMATCH)
     if named and asked is not None and asked.value not in named:
         return Excerpt(reason=RejectReason.SPECIES_MISMATCH)
     return Excerpt(text=shown)
+
+
+def _drug_is_clear(prepared: PreparedPassage, claim: Claim, key: str, before: str) -> bool:
+    """Whether it is clear which drug a dose is for: named in the words shown, or nothing but headings
+    come before it in the passage. Any other sentence before it may be about another drug."""
+    if claim.dose is not None:
+        name = match_key(normalise(claim.dose.drug).text)
+    else:
+        name = prepared.section_key
+        if not name.strip() or _NOT_A_DRUG.match(prepared.passage.section or ""):
+            return False
+    word = re.search(r"[a-z]{4,}", name)
+    if word and re.search(rf"\b{word.group(0)}\b", key):
+        return True
+    return re.search(r"[.!?](?:\s|$)", before) is None
 
 
 def _headings(text: str, start: int, place: Span) -> list[Span]:
@@ -182,11 +246,14 @@ def _original(prepared: PreparedPassage, span: Span) -> str:
 
 _COUNTED = re.compile(
     r"\b(?:tab(?:let)?s?|cap(?:sule)?s?|drops?|puffs?|sprays?|pipettes?|spot-?ons?|patch(?:es)?"
-    r"|(?:milli|micro)?grams?|millilit(?:er|re)s?|units?)\b"
+    r"|(?:milli|micro)?grams?|millilit(?:er|re)s?|units?|vials?|ampoules?|ampules?|syringes?|cc"
+    r"|per kg|per kilogram)\b|/\s?kg\b|\d\s?-?\s?(?:mg|mcg|g|ml|iu)\b|\d\s?%"
 )
 
 
-def _holds_a_dose(key: str) -> bool:
+def holds_a_dose(text: str) -> bool:
+    """True if the text gives an amount of a drug, in any wording the code knows."""
+    key = match_key(normalise(text).text)
     return any(q.dose_like for q in extract(key).quantities) or _COUNTED.search(key) is not None
 
 
@@ -215,10 +282,10 @@ _LINKING = frozenset({"a", "an", "the", "is", "are", "was", "were", "of", "it", 
 
 
 def same_words(a: str, b: str) -> bool:
-    """True if neither text has a word the other lacks, apart from linking words."""
+    """True if both texts have the same words in the same order, apart from linking words."""
     return _words(a) == _words(b)
 
 
-def _words(text: str) -> set[str]:
+def _words(text: str) -> list[str]:
     found = re.findall(r"[^\W_]+", match_key(normalise(text).text))
-    return {stem(w) for w in found if w not in _LINKING}
+    return [stem(w) for w in found if w not in _LINKING]

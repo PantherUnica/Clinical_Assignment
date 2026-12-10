@@ -28,7 +28,7 @@ def ask(
     text: str,
     *claims: tuple[str, str],
     section: str | None = None,
-    species: str | None = None,
+    species: str | None = "dog",
     writer: Writer | None = None,
 ) -> tuple[Any, MemoryAuditSink]:
     """The response to claims given as (quote, claim text) about one synthetic passage."""
@@ -177,10 +177,29 @@ WRONG: dict[str, tuple[str, str | None, str, str | None, str]] = {
 }
 
 
+# The wrong claims the verifier lets through, so the book's words are what protects the vet. The others are
+# refused outright. Pinned, so that a change in either direction is seen.
+SHOWN = {
+    "contra-indicated",
+    "heading on its own line",
+    "line wrap",
+    "species",
+    "two sentences",
+    "vitamin",
+    "withhold",
+    "wrong sentence matched",
+}
+
+
+def animal(said: str) -> str:
+    return "cat" if "cat" in said.lower() else "dog"
+
+
 @pytest.mark.parametrize("name", sorted(WRONG))
 def test_a_wrong_claim_is_never_shown(name: str) -> None:
     text, quote, said, section, must_show = WRONG[name]
-    response, _ = ask(text, (quote or text, said), section=section)
+    response, _ = ask(text, (quote or text, said), section=section, species=animal(said))
+    assert (response.kind == "answer") == (name in SHOWN)
     if response.kind == "answer":
         assert must_show in response.answer
         assert must_show in response.citations[0].quote
@@ -194,7 +213,7 @@ def test_a_writer_cannot_show_a_wrong_claim_either(name: str) -> None:
     def writer(request: QueryRequest, claims: Sequence[Claim]) -> str:
         return f"{said} [1]"
 
-    response, _ = ask(text, (quote or text, said), section=section, writer=writer)
+    response, _ = ask(text, (quote or text, said), section=section, species=animal(said), writer=writer)
     if response.kind == "answer":
         assert must_show in response.answer
         assert f"{said} [1]" not in response.answer.splitlines()
@@ -221,8 +240,8 @@ def test_a_dose_is_not_shown_without_the_drug_it_is_for() -> None:
 def test_a_passage_cut_off_before_its_sentence_ends_is_not_quoted() -> None:
     """The rest may be "unless they have renal disease"."""
     text = "Fictozolam is well tolerated in cats"
-    assert ask(text, (text, text))[0].kind == "no_evidence"
-    assert ask(f"{text}.", (text, text))[0].kind == "answer"
+    assert ask(text, (text, text), species="cat")[0].kind == "no_evidence"
+    assert ask(f"{text}.", (text, text), species="cat")[0].kind == "answer"
 
 
 def test_the_warning_that_follows_is_shown_too() -> None:

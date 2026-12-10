@@ -290,7 +290,7 @@ def test_hard_mutations_mix_up_parts_of_the_quote_and_the_verifier_refuses_them(
 
 def test_shown_counts_the_book_sentences(tmp_path: Path) -> None:
     claims = load_claim_set(dataset(tmp_path, [GOOD_ROW]), root=tmp_path)
-    assert shown(claims, claims.cases) == {"drug_not_in_source": 1}  # the passage has no section
+    assert shown(claims, claims.cases) == {"drug_not_in_source": 1}  # the passage has no section, so no drug
 
 
 @pytest.mark.parametrize("category", sorted(MUTANTS))
