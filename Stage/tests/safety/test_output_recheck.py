@@ -35,11 +35,17 @@ PASSAGE = Passage(
 SOURCES = [DOSE, WARNING, CLASS, COLOUR]
 
 
-def claim(claim_id: str, text: str) -> Claim:
-    return Claim(claim_id=claim_id, text=text, quote=text, source_ids=["syn-recheck"])
+def claim(claim_id: str, text: str, **fields: Any) -> Claim:
+    return Claim.model_validate(
+        {"claim_id": claim_id, "text": text, "quote": text, "source_ids": ["syn-recheck"], **fields}
+    )
 
 
-DOG, PREGNANT, SEDATIVE = claim("dog", DOSE), claim("pregnant", WARNING), claim("class", CLASS)
+DOG_DOSE = {"drug": "fictozolam", "species": "dog", "amount_min": 2, "unit": "mg/kg", "route": "PO"}
+
+
+DOG = claim("dog", DOSE, species="dog", dose=DOG_DOSE)
+PREGNANT, SEDATIVE = claim("pregnant", WARNING), claim("class", CLASS)
 INVENTED = claim("invented", "Fictozolam is given to dogs at 20 mg/kg PO every 12 hours.")
 
 
@@ -49,7 +55,7 @@ def verify(claims: Sequence[Claim], passages: Sequence[Passage]) -> Verification
 
 KEPT = [
     "Fictozolam belongs to the imaginary sedative class [3].",
-    "Fictozolam belongs to an imaginary sedative class. [3]",
+    "Fictozolam belongs to the imaginary sedative class. [3]",
     "- Fictozolam belongs to the imaginary sedative class [3]",
 ]
 
@@ -180,18 +186,18 @@ def test_the_writer_sees_verified_claims_only() -> None:
     assert response.flags == ["partial_evidence"]
 
 
-def test_without_a_writer_the_book_sentences_are_listed_and_cited() -> None:
+def test_without_a_writer_the_passage_is_shown_once_and_cited() -> None:
     response, sink = ask([DOG, PREGNANT])
     assert response.kind == "answer" and response.flags == [] and response.confidence == 0.8
-    assert [c.quote for c in response.citations] == [
-        c.quote for c in response.citations if c.quote in response.answer
-    ]
-    assert DOSE in response.citations[0].quote and WARNING in response.citations[1].quote
-    assert response.answer.splitlines()[0].endswith("[1]") and response.answer.splitlines()[1].endswith("[2]")
-    assert all(c.pdf_page_start == 7 for c in response.citations)
+    whole = " ".join(PASSAGE.text.split())
+    assert (
+        response.answer
+        == f"- Fictozolam: \N{LEFT DOUBLE QUOTATION MARK}{whole}\N{RIGHT DOUBLE QUOTATION MARK} [1]"
+    )
+    assert [c.quote for c in response.citations] == [whole] and response.citations[0].pdf_page_start == 7
     assert stage(sink, "output_recheck") == {
         "mode": "quoted",
-        "cited_claims": ["dog", "pregnant"],
+        "cited_claims": ["dog"],
         "withheld": [],
         "removed": [],
     }
@@ -199,8 +205,11 @@ def test_without_a_writer_the_book_sentences_are_listed_and_cited() -> None:
 
 
 def test_a_harmless_written_sentence_is_kept_beside_the_quoted_dose() -> None:
-    passage = Passage(source_id="syn-recheck", section="Fictozolam", text=f"{DOSE}\n{CLASS}")
-    draft = Draft([DOG, SEDATIVE], [passage], {"syn-recheck": CITATION})
+    dose = Passage(source_id="syn-dose", section="Fictozolam", text=DOSE)
+    plain = Passage(source_id="syn-recheck", section="Fictozolam", text=CLASS)
+    dog = DOG.model_copy(update={"source_ids": ["syn-dose"]})
+    cited = {p.source_id: CITATION.model_copy(update={"source_id": p.source_id}) for p in (dose, plain)}
+    draft = Draft([dog, SEDATIVE], [dose, plain], cited)
     response: Any = answer_query(
         REQUEST,
         MemoryAuditSink(BUNDLE),
@@ -209,7 +218,7 @@ def test_a_harmless_written_sentence_is_kept_beside_the_quoted_dose() -> None:
     )
     written, quoted = response.answer.splitlines()
     assert written == f"{CLASS[:-1]} [1]."
-    assert quoted == f"- Fictozolam: “{DOSE}” [2]"
+    assert DOSE in quoted and quoted.endswith("[2]")
     assert response.citations[0].quote == CLASS and response.citations[1].quote == DOSE
 
 

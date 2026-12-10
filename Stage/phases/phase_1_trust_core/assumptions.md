@@ -47,9 +47,24 @@ cannot, so the strictest setting is used.
 
 ## P1-D7 · Written answers cite at the end of each sentence
 
-A sentence is kept only if it ends with its markers and every claim it cites supports the whole sentence.
-A marker in the middle is refused: code cannot tell which words it covers. The Phase 3 writer's prompt must
-ask for this. If no sentence survives, the verified claims are listed as they are.
+A sentence is kept only if it ends with its markers. A marker in the middle is refused: code cannot tell
+which words it covers. The Phase 3 writer's prompt must ask for this. P1-D8 limits what a writer may say.
+
+## P1-D8 · The answer shows the book's own sentence
+
+| Option | Verdict |
+|---|---|
+| **A. Show the book's whole sentence with its heading; the claim only points at it** | **Chosen by the user, 2026-12-10** |
+| B. Keep showing the model's wording and add more rules | Rejected: the review got 110 of 113 aimed mistakes past the rules |
+
+- The vet never reads the model's wording for a dose, species or warning.
+- A writer may add only sentences that carry no risk and use the book's words in the same order.
+- Neighbouring warnings and warning headings are shown too. If the code cannot show enough, it shows nothing.
+- No dose is shown unless the question names the species and the source makes the drug clear.
+- If a claim that warns could not be shown, no dose from that source is shown.
+
+**What it asks of Phase 2:** passages must start and end at whole sentences, and each must carry the drug's
+name as its section. Without the name, its doses are not shown.
 
 ## Assumptions
 

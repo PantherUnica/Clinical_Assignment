@@ -6,13 +6,14 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any
 
 import pytest
 
 from vetai.audit import AuditRecord, AuditUnavailableError, MemoryAuditSink, verify_chain
 from vetai.bundle import BUNDLE
-from vetai.contracts import BlockedReason, Claim, QueryRequest
+from vetai.contracts import BlockedReason, Claim, DoseStatement, QueryRequest, Species
 from vetai.contracts.evidence import Citation, LicenceStatus
 from vetai.contracts.verification import ClaimVerdict, Passage, RejectReason, VerificationResult
 from vetai.entailment import EntailmentVerifier
@@ -31,6 +32,10 @@ PASSAGE = Passage(
 )
 GOOD = Claim(
     claim_id="c1",
+    species=Species.DOG,
+    dose=DoseStatement.model_validate(
+        {"drug": "fictozolam", "species": "dog", "amount_min": 2, "unit": "mg/kg", "route": "PO"}
+    ),
     text="Fictozolam is given to dogs at 2 mg/kg PO every 12 hours.",
     quote="Fictozolam is given to dogs at 2 mg/kg PO every 12 hours.",
     source_ids=["syn-outage"],
@@ -179,7 +184,9 @@ def test_recheck_error_blocks_the_answer() -> None:
     response = answer_query(
         REQUEST,
         sink,
-        draft_source=lambda _: draft_of(PLAIN),
+        draft_source=lambda _: replace(
+            draft_of(PLAIN), passages=[Passage(source_id="syn-outage", text=PLAIN_TEXT)]
+        ),
         writer=lambda *_: f"{PLAIN.text} [1]",
         verifier=verifier,
     )

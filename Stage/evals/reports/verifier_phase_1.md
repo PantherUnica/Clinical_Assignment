@@ -8,27 +8,37 @@ picked by code. No vet has checked them, so some are wrong and refusing them is 
 good claims changed by code (a swapped species, number, unit, route, negation and so on). The rate of wrong
 claims let through counts only changes to claims the verifier accepts, plus any change it accepted anyway.
 
-> **Correction, 2026-12-10.** "Wrong claims let through" does not mean what it seems to. The wrong claims
-> were made by putting in a word or number the quote does not have (apart from the negation changes), which
-> is the easy case. Wrong claims made only of things in the quote often get through. See the independent
-> review in the phase [`notes.md`](../../phases/phase_1_trust_core/notes.md).
+> **Read this first.** "Wrong claims let through" understates the risk. Most wrong claims here hold a word
+> or number the quote does not have, the easy case. On the harder test below, the verifier let 29% through.
+> That is why the answer shows the book's own sentence, never the claim (decision P1-D8).
 
 ## Results
 
 | Set | Verifier | Good claims refused | Wrong claims let through |
 |---|---|---:|---:|
-| Synthetic safety set (98 cases) | 2.2.0 | 0 of 23 | 0 of 75 |
-| Development | 2.2.0 | 43.9% (329 of 749) | 0.1% (1 of 809), and that one is true |
+| Synthetic safety set (98 cases) | 2.3.0 | 0 of 23 | 0 of 75 |
+| Development | 2.3.0 | 44.6% (334 of 749) | 0.1% (1 of 803), and that one is true |
+| Development, **harder**: parts of the same quote swapped | 2.3.0 | - | **28.8% (21 of 73)**, some true by chance |
 | **Held-out, scored once** | **2.1.0** | **40.5% (150 of 370)** | **0.9% (4 of 469)** |
 
 - The one development case, `poc-0072:species_swapped`, is not an error: the book gives that dose for both
-  species, so the "wrong" version happens to be true.
+  species.
 - The four held-out cases are `poc-0047`, `poc-0756`, `poc-0951` (negation added) and `poc-0251` (negation
-  removed). **They have not been read**, because reading them would spoil the set, so it is not known
-  whether they are real errors or, like `poc-0072`, true by accident.
-- After the held-out run, harsher negation tests on the development set found three more holes. They are
-  fixed in 2.2.0 (`adv-095` to `adv-097`). **2.2.0 has not been scored on the held-out set.** On the
-  development set, 2.1.0 and 2.2.0 give identical verdicts.
+  removed). **They have not been read**, because that would spoil the set. Later versions have not been
+  scored on it.
+
+## How often the book's sentence can be shown (development)
+
+| Result for a good claim | Claims of 749 |
+|---|---:|
+| **Book sentence shown** | **155 (21%)** |
+| Refused by the verifier | 334 |
+| Withheld: the passage does not make clear which drug the dose is for | 199 |
+| Withheld: no species in the claim or beside the dose | 38 |
+| Withheld: too long, or cut off | 23 |
+
+Most of what is withheld is doses, because the PoC's passages do not carry the drug's name. Phase 2 must add
+it. Claims are asked about the species they name.
 
 ## Before and after, on the development set
 

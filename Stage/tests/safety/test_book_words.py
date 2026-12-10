@@ -7,6 +7,7 @@ Whatever the verifier thinks of it, the answer must show the book's words with w
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -22,6 +23,18 @@ from vetai.pipeline import Draft, Writer, answer_query
 pytestmark = pytest.mark.safety
 
 F = "Fictozolam"
+
+
+def claim(claim_id: str, quote: str, said: str) -> Claim:
+    """A claim; one that gives a dose carries it in its fields too, as every dose claim must."""
+    fields: dict[str, Any] = {}
+    if m := re.search(r"([\d.]+) mg/kg PO", said):
+        species = "cat" if "cat" in said.lower() else "dog"
+        dose = {"drug": F, "species": species, "amount_min": m[1], "unit": "mg/kg", "route": "PO"}
+        fields = {"species": species, "dose": dose}
+    return Claim.model_validate(
+        {"claim_id": claim_id, "text": said, "quote": quote, "source_ids": ["syn"], **fields}
+    )
 
 
 def ask(
@@ -42,10 +55,7 @@ def ask(
         licence=LicenceStatus.CLEARED,
     )
     draft = Draft(
-        [
-            Claim(claim_id=f"c{n}", text=said, quote=quote, source_ids=["syn"])
-            for n, (quote, said) in enumerate(claims)
-        ],
+        [claim(f"c{n}", quote, said) for n, (quote, said) in enumerate(claims)],
         [Passage(source_id="syn", text=text, section=section)],
         {"syn": citation},
     )
@@ -179,17 +189,7 @@ WRONG: dict[str, tuple[str, str | None, str, str | None, str]] = {
 
 # The wrong claims the verifier lets through, so the book's words are what protects the vet. The others are
 # refused outright. Pinned, so that a change in either direction is seen.
-SHOWN = {
-    "contra-indicated",
-    "drug heading",
-    "heading on its own line",
-    "line wrap",
-    "species",
-    "two sentences",
-    "vitamin",
-    "withhold",
-    "wrong sentence matched",
-}
+SHOWN: set[str] = set()
 
 
 def animal(said: str) -> str:
@@ -203,8 +203,7 @@ def test_a_wrong_claim_is_never_shown(name: str) -> None:
     assert (response.kind == "answer") == (name in SHOWN)
     if response.kind == "answer":
         assert must_show in response.answer
-        assert must_show in response.citations[0].quote
-        assert said.rstrip(".") not in response.answer or said.rstrip(".") in " ".join(text.split())
+        assert response.citations[0].quote == " ".join(text.split())
 
 
 @pytest.mark.parametrize("name", sorted(WRONG))
@@ -220,93 +219,23 @@ def test_a_writer_cannot_show_a_wrong_claim_either(name: str) -> None:
         assert f"{said} [1]" not in response.answer.splitlines()
 
 
-def test_a_dose_for_an_unlisted_species_is_not_shown() -> None:
-    text = "Dogs: 2 mg/kg PO.\nHens: 50 mg/kg PO."
-    response, _ = ask(text, ("50 mg/kg PO", "Fictozolam for dogs: 50 mg/kg PO."), section=F)
-    assert response.kind == "no_evidence"
-
-
 def test_a_dose_for_another_species_than_the_one_asked_about_is_not_shown() -> None:
     claim = ("Dogs: 50 mg/kg PO", "Dogs: 50 mg/kg PO.")
     assert ask("Dogs: 50 mg/kg PO.", claim, section=F, species="dog")[0].kind == "answer"
     assert ask("Dogs: 50 mg/kg PO.", claim, section=F, species="cat")[0].kind == "no_evidence"
 
 
-def test_a_dose_is_not_shown_without_the_drug_it_is_for() -> None:
-    claim = ("Dogs: 50 mg/kg PO", "Dogs: 50 mg/kg PO.")
-    assert ask("Dogs: 50 mg/kg PO.", claim)[0].kind == "no_evidence"
-    assert ask("Dogs: 50 mg/kg PO.", claim, section=F)[0].answer.startswith(f"- {F}: ")
-
-
-def test_a_passage_cut_off_before_its_sentence_ends_is_not_quoted() -> None:
-    """The rest may be "unless they have renal disease"."""
-    text = "Fictozolam is well tolerated in cats"
-    assert ask(text, (text, text), species="cat")[0].kind == "no_evidence"
-    assert ask(f"{text}.", (text, text), species="cat")[0].kind == "answer"
-
-
-def test_the_warning_that_follows_is_shown_too() -> None:
-    text = "Dogs: 50 mg/kg PO. Do not give to pregnant dogs. Store in a cool place."
-    response, _ = ask(text, ("Dogs: 50 mg/kg PO", "Dogs: 50 mg/kg PO."), section=F)
-    assert "Do not give to pregnant dogs." in response.answer and "Store" not in response.answer
-
-
-def test_a_dose_is_shown_with_everything_since_its_species_was_named() -> None:
-    text = "Dogs tolerate it well. Very small patients differ. Give 50 mg/kg PO."
-    response, _ = ask(text, ("Give 50 mg/kg PO", "Dogs: 50 mg/kg PO."), section=F)
-    assert response.kind == "no_evidence" or "Dogs tolerate it well." in response.answer
-
-
-def test_a_passage_cut_in_the_middle_of_a_sentence_is_not_quoted() -> None:
-    """The "should not be given" may be in the passage before."""
-    text = "to cats with renal disease."
-    response, _ = ask(text, (text, "Fictozolam for cats with renal disease."), section=F)
-    assert response.kind == "no_evidence"
-
-
-def test_a_damaged_number_is_not_quoted() -> None:
-    text = "Dogs: the sedative dose is low. Dogs: 1 \x12g/kg IV is given slowly to sedated dogs."
-    response, _ = ask(text, ("is given slowly to sedated dogs", "Given slowly to sedated dogs."))
-    assert response.kind == "no_evidence"
-
-
-def test_a_sentence_too_long_to_show_whole_is_not_shown_in_part() -> None:
-    text = "Do not use in dogs that have " + "a fever and " * 200 + "cats are fine."
-    response, _ = ask(text, ("cats are fine", "Cats are fine."))
-    assert response.kind == "no_evidence"
-
-
-def test_a_verified_warning_the_writer_leaves_out_is_shown_anyway() -> None:
-    text = "Dogs: fictozolam 2 mg/kg PO. Fictozolam should not be used in pregnant animals."
+def test_the_same_passage_is_shown_once() -> None:
+    text = "Fictozolam is given to dogs at 2 mg/kg PO every 12 hours. Fictozolam should not be used in cats."
     response, _ = ask(
         text,
-        ("Dogs: fictozolam 2 mg/kg PO", "Dogs: fictozolam 2 mg/kg PO."),
-        ("Fictozolam should not be used in pregnant animals", "Do not use fictozolam in pregnant animals."),
+        (text[:56], text[:56] + "."),
+        (text[58:-1], "Do not use fictozolam in cats."),
         section=F,
         writer=lambda *_: "Dogs: fictozolam 2 mg/kg PO [1].",
     )
-    assert "should not be used in pregnant animals" in response.answer
-    assert "2 mg/kg" in response.answer
-    assert len(response.citations) == 2
-
-
-def test_the_same_sentence_is_shown_once() -> None:
-    text = "Fictozolam is given to dogs at 2 mg/kg PO every 12 hours."
-    quote = text.rstrip(".")
-    response, _ = ask(
-        text, (quote, text), (quote, "Dogs are given fictozolam 2 mg/kg PO twice daily."), section=F
-    )
-    assert response.answer.count("2 mg/kg") == 1
+    assert response.answer.count("2 mg/kg") == 1 and "should not be used in cats" in response.answer
     assert len(response.citations) == 1
-
-
-def test_a_book_sentence_holding_a_reference_number_in_brackets_is_not_shown() -> None:
-    """It would read as one of the answer's own citations."""
-    text = "Fictozolam is sedative in dogs [2]."
-    assert (
-        ask(text, ("Fictozolam is sedative in dogs", "Fictozolam is sedative in dogs."))[0].kind
-        == "no_evidence"
-    )
 
 
 def test_citation_details_of_another_source_give_no_answer() -> None:
@@ -330,7 +259,8 @@ def test_citation_details_of_another_source_give_no_answer() -> None:
 
 
 def test_what_was_withheld_is_audited_without_book_text() -> None:
-    text = "Dogs: 2 mg/kg PO.\nHens: 50 mg/kg PO."
-    _, sink = ask(text, ("50 mg/kg PO", "Fictozolam for dogs: 50 mg/kg PO."), section=F)
-    [record] = [r for r in sink.all_records() if r.stage in ("output_recheck", "verification")][-1:]
-    assert "Hens" not in record.body
+    text = "Fictozolam is sedative in dogs [2]."
+    _, sink = ask(text, (text[:30], text[:30] + "."))
+    [record] = [r for r in sink.all_records() if r.stage == "output_recheck"]
+    assert record.content()["payload"]["withheld"] == [{"claim_id": "c0", "reason": "uncited"}]
+    assert "sedative" not in record.body

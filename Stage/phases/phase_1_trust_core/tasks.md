@@ -27,34 +27,34 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T03.1 | Synthetic adversarial set, failing tests first | Claude | - | IN_REVIEW | User | 98 synthetic cases; every new group seen failing first (`notes.md`); all pass |
-| P1-T03.2 | Mutations of real claims | Claude | P1-T02.1, P1-T04.2 | CHANGES_REQUESTED | User | `evaluation/mutate.py`, 9 kinds of change, each tested; independent review found problems (`notes.md`) |
+| P1-T03.1 | Synthetic adversarial set, failing tests first | Claude | - | IN_REVIEW | User | 98 synthetic cases, plus attacks on the shown answer (`test_book_words.py`, `test_excerpt_cuts.py`); every new group seen failing first (`notes.md`); all pass |
+| P1-T03.2 | Mutations of real claims | Claude | P1-T02.1, P1-T04.2 | IN_REVIEW | User | `evaluation/mutate.py`, 9 kinds of change and 4 harder ones, each tested |
 
 ### P1-T04 Text normalisation
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P1-T04.1 | Text cleanup with position map | Claude | - | IN_REVIEW | User | `vetai.text.normalise`; `tests/unit/test_text.py` |
-| P1-T04.2 | Clinical tokens: quantities, units, frequency, route, species, negation | Claude | P1-T04.1 | CHANGES_REQUESTED | User | `vetai.text.clinical`; tables in `tests/unit/test_text.py`, including damaged numbers and forbidding headings; independent review found problems (`notes.md`) |
+| P1-T04.2 | Clinical tokens: quantities, units, frequency, route, species, negation | Claude | P1-T04.1 | IN_REVIEW | User | `vetai.text.clinical`; tables in `tests/unit/test_text.py`, including damaged numbers and forbidding headings |
 
 ### P1-T05 Verifier v2
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T05.1 | Verdict contract and source checks | Claude | P1-T04.1 | CHANGES_REQUESTED | User | `contracts/verification.py`; UNKNOWN_CITATION and INSTRUCTION_IN_SOURCE cases pass; independent review found problems (`notes.md`) |
+| P1-T05.1 | Verdict contract and source checks | Claude | P1-T04.1 | IN_REVIEW | User | `contracts/verification.py`; UNKNOWN_CITATION and INSTRUCTION_IN_SOURCE cases pass |
 | P1-T05.2 | Quote check | Claude | P1-T05.1 | IN_REVIEW | User | `verify/prepare.py`; quote cases in adversarial set pass |
-| P1-T05.3 | Fact binding: quantities, route, frequency, drug, species scope | Claude | P1-T04.2, P1-T05.2 | CHANGES_REQUESTED | User | `verify/binding.py`; directional binding (P1-D3), and words bound to their dose (`dose_moved` cases); independent review found problems (`notes.md`) |
-| P1-T05.4 | Negation polarity | Claude | P1-T05.2 | CHANGES_REQUESTED | User | Negation cases pass; 2,013 negation changes to development claims, 1 accepted (same meaning); independent review found problems (`notes.md`) |
-| P1-T05.5 | Added-content check | Claude | P1-T05.2 | CHANGES_REQUESTED | User | Added-content cases pass; threshold 1.00 chosen on the development set (P1-T08.1); independent review found problems (`notes.md`) |
+| P1-T05.3 | Fact binding: quantities, route, frequency, drug, species scope | Claude | P1-T04.2, P1-T05.2 | IN_REVIEW | User | `verify/binding.py`; directional binding (P1-D3), and words bound to their dose (`dose_moved` cases) |
+| P1-T05.4 | Negation polarity | Claude | P1-T05.2 | IN_REVIEW | User | Negation cases pass; 2,013 negation changes to development claims, 1 accepted (same meaning) |
+| P1-T05.5 | Added-content check | Claude | P1-T05.2 | IN_REVIEW | User | Added-content cases pass; threshold 1.00 chosen on the development set (P1-T08.1) |
 | P1-T05.6 | Entailment model, reject only, pinned | Claude | P1-T05.7 | BLOCKED | User | Wrapper built and tested with a fake model (`vetai/entailment.py`). The real model needs user approval to install ML packages and download weights; licence first |
-| P1-T05.7 | Gate assembly, version and config hash | Claude | P1-T05.3, P1-T05.4, P1-T05.5 | CHANGES_REQUESTED | User | `verify/gate.py` v2.2.0 with config hash; same verdicts in separate processes (tested); independent review found problems (`notes.md`) |
+| P1-T05.7 | Gate assembly, version and config hash | Claude | P1-T05.3, P1-T05.4, P1-T05.5 | IN_REVIEW | User | `verify/gate.py` v2.3.0 with config hash; same verdicts in separate processes (tested) |
 
 ### P1-T06 Output re-check
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T06.1 | Sentence re-check of written text | Claude | P1-T05.7 | CHANGES_REQUESTED | User | `verify/recheck.py`; 4 kept and 18 removed sentence kinds in `tests/safety/test_output_recheck.py`; independent review found problems (`notes.md`) |
-| P1-T06.2 | Context strip and extractive mode | Claude | P1-T06.1 | CHANGES_REQUESTED | User | Context-strip, extractive and fallback tests in `tests/safety/test_output_recheck.py`; independent review found problems (`notes.md`) |
+| P1-T06.1 | Sentence re-check of written text | Claude | P1-T05.7 | IN_REVIEW | User | `verify/recheck.py`: no risky sentence is kept, the rest must be the book's words in order (P1-D8); `tests/safety/test_output_recheck.py` |
+| P1-T06.2 | Context strip and extractive mode | Claude | P1-T06.1 | IN_REVIEW | User | The book's own sentence is shown (P1-D8): `verify/excerpt.py`, `tests/safety/test_excerpt_cuts.py` |
 
 ### P1-T07 Fail closed
 
@@ -67,13 +67,13 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T08.1 | False rejects on the development set; threshold | Claude | P1-T01.4, P1-T02.1 | IN_REVIEW | User | `evals/reports/verifier_phase_1.md`: development 43.9% refused, held-out 40.5%; 40 refusals read by hand |
-| P1-T08.2 | False accepts on mutations; determinism | Claude | P1-T01.4, P1-T03.2 | CHANGES_REQUESTED | User | `evals/reports/verifier_phase_1.md`: development 1 of 809 let through (true in the book); hashes match; independent review found problems (`notes.md`) |
+| P1-T08.1 | False rejects on the development set; threshold | Claude | P1-T01.4, P1-T02.1 | IN_REVIEW | User | `evals/reports/verifier_phase_1.md`: development 44.6% refused, held-out 40.5% (older version); 40 refusals read by hand |
+| P1-T08.2 | False accepts on mutations; determinism | Claude | P1-T01.4, P1-T03.2 | IN_REVIEW | User | `evals/reports/verifier_phase_1.md`: development 1 of 803 let through (true in the book), and 21 of 73 harder ones, so the answer quotes the book; hashes match |
 
 ### P1-T09 Phase close
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T09.1 | Integrated review and safety review | Claude | P1-T01.3, P1-T02.2, P1-T02.3, P1-T06.2, P1-T07.2, P1-T08.1, P1-T08.2 | CHANGES_REQUESTED | User | Done in the main session, not by a separate reviewer; holes found and fixed listed in `notes.md`; independent review found problems (`notes.md`) |
+| P1-T09.1 | Integrated review and safety review | Claude | P1-T01.3, P1-T02.2, P1-T02.3, P1-T06.2, P1-T07.2, P1-T08.1, P1-T08.2 | IN_REVIEW | User | One own review and three independent ones; findings and fixes in `notes.md` |
 | P1-T09.2 | Vet review of a sample of verdicts | Vet | P1-T08.1 | BLOCKED | User | No vet named yet (VET-1) |
-| P1-T09.3 | Exit report and handover | Claude | P1-T09.1 | CHANGES_REQUESTED | User | `evals/reports/phase_1_exit.md`; waiting for the user's approval; independent review found problems (`notes.md`) |
+| P1-T09.3 | Exit report and handover | Claude | P1-T09.1 | IN_REVIEW | User | `evals/reports/phase_1_exit.md`; `check.ps1` exit 0; waiting for the user's approval |

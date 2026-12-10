@@ -49,7 +49,8 @@ separate pass; the user can ask for one. 34 hand-made attacks were tried and 25 
 
 Done by a sub-agent that wrote none of the code, at the user's request. **Verdict: not safe as the gate.**
 Plain mistakes: 0 of 30 accepted. Mistakes aimed at weak points found by reading the code: 110 of 113
-accepted (not an error rate). The main agent re-ran 17 of them on 2.2.0: all 17 accepted. Nothing is fixed yet.
+accepted (not an error rate). The main agent re-ran 17 of them on 2.2.0: all 17 accepted. **Fixed since by P1-D8**
+(next section).
 
 | ID | Severity | Problem |
 |---|---|---|
@@ -77,6 +78,27 @@ accepted (not an error rate). The main agent re-ran 17 of them on 2.2.0: all 17 
 The reviewer's advice is to change the design, not add rules: tie each risky claim to one source clause with
 nothing added and nothing dropped, or show the source sentence word for word. Measured on the development
 set, that would accept 251 of 749 rewritten claims (66% refused, against 43.9% now).
+
+## The fix (P1-D8), 2026-12-10
+
+The user chose to show the book's own sentence. Built in `verify/excerpt.py`, `verify/recheck.py` and
+`pipeline.py`; verifier 2.3.0. Safety tests first: 50 of the 56 in `test_book_words.py` failed on the old code.
+
+**Second independent review: not safe.** The model's wording no longer reached the vet, but about 50 of 58
+attacks still misled, because of where the book's sentence was cut. All are fixed, with `test_excerpt_cuts.py`:
+
+| Problem | Fix |
+|---|---|
+| A heading such as "Toxic doses" or "Contraindications" was lost | Everything back to it is shown |
+| A warning in the next or previous sentence was lost | Shown too |
+| "DOSES" in a capital sentence cut off its "NEVER" | Not cut past a word that warns |
+| A dose was shown under the wrong drug | Not shown unless the drug is clear |
+| Doses such as "90 cc/kg" or "one vial" skipped the species check | Any number beside a unit counts as a dose |
+| A writer could reorder the words ("A helps B" to "B helps A") | The order must match |
+| A warning was withheld while the dose was shown | The dose is withheld too |
+| 31 of 51 guards could be removed unnoticed by the tests | 1 of 61 now, and that one is redundant |
+
+**Third independent review:** under way.
 
 ## Gate runs on the held-out set
 

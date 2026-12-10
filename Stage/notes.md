@@ -2,12 +2,11 @@
 
 ## Now
 
-- **Active phase:** P1 Trust core, built, but **an independent review found the verifier unsafe**; not ready
-  to approve. Findings: `phases/phase_1_trust_core/notes.md`. Exit report (corrected):
+- **Active phase:** P1 Trust core, built and reviewed, **waiting for the user's approval**. Exit report:
   `evals/reports/phase_1_exit.md`. Task status: `phases/phase_1_trust_core/tasks.md`.
-- **Open in Phase 1:** P1-T05.6 (the entailment model needs approval to install and download) and P1-T09.2
-  (needs a vet, VET-1).
-- **Waiting on the user:** how to fix the verifier, and the older decisions ST-3 to ST-7.
+- **How answers work now (P1-D8):** the answer shows the book's own sentence, never the model's wording.
+- **Blocked in Phase 1:** P1-T05.6 (entailment model: approval to download) and P1-T09.2 (a vet, VET-1).
+- **Waiting on the user:** Phase 1 approval, and the older decisions ST-3 to ST-7.
 
 ## Done
 
@@ -67,7 +66,7 @@
 
 ## Next
 
-1. The user chooses how to fix the verifier; it is fixed and reviewed again.
+1. The user approves Phase 1.
 2. On approval of Phase 1: plan Phase 2 (knowledge foundation) in full task cards.
 
 ## Resume checkpoint

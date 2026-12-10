@@ -14,7 +14,7 @@ flowchart LR
   classDef BLOCKED fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
   P0["P0 Foundation<br/>29/29 tasks verified"]:::VERIFIED
-  P1["P1 Trust core and evaluation<br/>0/27 tasks verified"]:::CHANGES_REQUESTED
+  P1["P1 Trust core and evaluation<br/>0/27 tasks verified"]:::IN_REVIEW
   P2["P2 Knowledge foundation<br/>not planned yet"]:::TODO
   P3["P3 Local model and fine-tuning<br/>not planned yet"]:::TODO
   P4["P4 Clinical intelligence<br/>not planned yet"]:::TODO
@@ -67,24 +67,24 @@ flowchart TD
   end
   subgraph P1_T03["P1-T03 Adversarial safety set"]
     P1_T03_1["P1-T03.1<br/>Synthetic adversarial set, failing tests fir"]:::IN_REVIEW
-    P1_T03_2["P1-T03.2<br/>Mutations of real claims"]:::CHANGES_REQUESTED
+    P1_T03_2["P1-T03.2<br/>Mutations of real claims"]:::IN_REVIEW
   end
   subgraph P1_T04["P1-T04 Text normalisation"]
     P1_T04_1["P1-T04.1<br/>Text cleanup with position map"]:::IN_REVIEW
-    P1_T04_2["P1-T04.2<br/>Clinical tokens: quantities, units, frequenc"]:::CHANGES_REQUESTED
+    P1_T04_2["P1-T04.2<br/>Clinical tokens: quantities, units, frequenc"]:::IN_REVIEW
   end
   subgraph P1_T05["P1-T05 Verifier v2"]
-    P1_T05_1["P1-T05.1<br/>Verdict contract and source checks"]:::CHANGES_REQUESTED
+    P1_T05_1["P1-T05.1<br/>Verdict contract and source checks"]:::IN_REVIEW
     P1_T05_2["P1-T05.2<br/>Quote check"]:::IN_REVIEW
-    P1_T05_3["P1-T05.3<br/>Fact binding: quantities, route, frequency, "]:::CHANGES_REQUESTED
-    P1_T05_4["P1-T05.4<br/>Negation polarity"]:::CHANGES_REQUESTED
-    P1_T05_5["P1-T05.5<br/>Added-content check"]:::CHANGES_REQUESTED
+    P1_T05_3["P1-T05.3<br/>Fact binding: quantities, route, frequency, "]:::IN_REVIEW
+    P1_T05_4["P1-T05.4<br/>Negation polarity"]:::IN_REVIEW
+    P1_T05_5["P1-T05.5<br/>Added-content check"]:::IN_REVIEW
     P1_T05_6["P1-T05.6<br/>Entailment model, reject only, pinned"]:::BLOCKED
-    P1_T05_7["P1-T05.7<br/>Gate assembly, version and config hash"]:::CHANGES_REQUESTED
+    P1_T05_7["P1-T05.7<br/>Gate assembly, version and config hash"]:::IN_REVIEW
   end
   subgraph P1_T06["P1-T06 Output re-check"]
-    P1_T06_1["P1-T06.1<br/>Sentence re-check of written text"]:::CHANGES_REQUESTED
-    P1_T06_2["P1-T06.2<br/>Context strip and extractive mode"]:::CHANGES_REQUESTED
+    P1_T06_1["P1-T06.1<br/>Sentence re-check of written text"]:::IN_REVIEW
+    P1_T06_2["P1-T06.2<br/>Context strip and extractive mode"]:::IN_REVIEW
   end
   subgraph P1_T07["P1-T07 Fail closed"]
     P1_T07_1["P1-T07.1<br/>Verifier gate in the pipeline"]:::IN_REVIEW
@@ -92,12 +92,12 @@ flowchart TD
   end
   subgraph P1_T08["P1-T08 Calibration"]
     P1_T08_1["P1-T08.1<br/>False rejects on the development set; thresh"]:::IN_REVIEW
-    P1_T08_2["P1-T08.2<br/>False accepts on mutations; determinism"]:::CHANGES_REQUESTED
+    P1_T08_2["P1-T08.2<br/>False accepts on mutations; determinism"]:::IN_REVIEW
   end
   subgraph P1_T09["P1-T09 Phase close"]
-    P1_T09_1["P1-T09.1<br/>Integrated review and safety review"]:::CHANGES_REQUESTED
+    P1_T09_1["P1-T09.1<br/>Integrated review and safety review"]:::IN_REVIEW
     P1_T09_2["P1-T09.2<br/>Vet review of a sample of verdicts"]:::BLOCKED
-    P1_T09_3["P1-T09.3<br/>Exit report and handover"]:::CHANGES_REQUESTED
+    P1_T09_3["P1-T09.3<br/>Exit report and handover"]:::IN_REVIEW
   end
   P1_T01_2 --> P1_T01_3
   P1_T01_2 --> P1_T01_4

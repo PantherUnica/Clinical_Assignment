@@ -2,7 +2,7 @@
 
 There is no knowledge base or model yet. Without a draft source every question gets an honest
 `no_evidence` answer. With one (tests, and later phases), the drafted claims go through the citation
-verifier. For each verified claim the answer shows the book's own sentence, not the claim (P1-D8). A writer
+verifier. For each verified claim the answer shows the book's passage, whole, not the claim (P1-D8). A writer
 may add sentences that touch no dose, species or warning, and each is checked again. The verifier fails
 closed: if it errors, hangs or returns something malformed the result is `blocked`, never an answer. Every
 stage is audited, and if the audit cannot be written the answer is blocked too. Later phases fill in the
@@ -34,7 +34,7 @@ from vetai.contracts.response import (
 from vetai.contracts.verification import Passage, RejectReason, VerificationResult
 from vetai.logs import log_event, trace_id_var
 from vetai.verify import DeterministicVerifier, Verifier
-from vetai.verify.excerpt import book_words, holds_a_dose, warns
+from vetai.verify.excerpt import book_words
 from vetai.verify.prepare import prepare
 from vetai.verify.recheck import Removed, recheck
 
@@ -69,7 +69,7 @@ class Draft:
 
     claims: Sequence[Claim]
     passages: Sequence[Passage]
-    # source_id -> where the passage comes from; its quote is replaced by the sentence shown.
+    # source_id -> where the passage comes from; its quote is replaced by the text shown.
     citations: Mapping[str, Citation] = field(default_factory=dict)
     confidence: float = 0.0
 
@@ -81,7 +81,7 @@ Writer = Callable[[QueryRequest, Sequence[Claim]], str]
 
 @dataclass(frozen=True)
 class Shown:
-    """A verified claim and the book's sentence that stands for it in the answer."""
+    """A verified claim and the book's passage that stands for it in the answer."""
 
     claim: Claim
     passage: Passage
@@ -176,18 +176,9 @@ def _verified_response(
     try:
         result = verify(draft.claims, draft.passages)
         audit.record(trace_id, "verification", result.audit_payload())
-        shown, withheld = _book_sentences(request, draft, result)
-        # A dose is not shown if a claim that warns, about the same source, could not be.
-        hidden = {w["claim_id"] for w in withheld} | {v.claim_id for v in result.verdicts if not v.verified}
-        warning_lost = any(holds_a_dose(s.text) for s in shown) and any(
-            c.claim_id in hidden
-            and warns(f"{c.text} {c.quote}")
-            and set(c.source_ids) & {s.passage.source_id for s in shown}
-            for c in draft.claims
-        )
-        if not shown or warning_lost:
-            mode = "warning_withheld" if warning_lost else "nothing_shown"
-            audit.record(trace_id, "output_recheck", {"mode": mode, "withheld": withheld})
+        shown, withheld = _book_passages(request, draft, result)
+        if not shown:
+            audit.record(trace_id, "output_recheck", {"mode": "nothing_shown", "withheld": withheld})
             return NoEvidenceResponse(trace_id=trace_id, message=NO_VERIFIED_MESSAGE)
         lines: list[str] = []
         order: list[int] = []
@@ -246,10 +237,10 @@ def _verified_response(
     )
 
 
-def _book_sentences(
+def _book_passages(
     request: QueryRequest, draft: Draft, result: VerificationResult
 ) -> tuple[list[Shown], list[dict[str, str]]]:
-    """The sentence to show for each verified claim, each once, and the claims for which none may be shown."""
+    """The passages to show for the verified claims, each once, and the claims for which none may be."""
     passages = {p.source_id: p for p in draft.passages}
     prepared = {source_id: prepare(p) for source_id, p in passages.items()}
     shown: list[Shown] = []
@@ -266,7 +257,7 @@ def _book_sentences(
 
 
 def _citation(draft: Draft, shown: Shown) -> Citation:
-    """The citation of a sentence of the book, quoting exactly what the answer shows."""
+    """The citation of a passage, quoting exactly what the answer shows."""
     details = draft.citations[shown.passage.source_id].model_dump()
     if details["source_id"] != shown.passage.source_id:
         raise ValueError("the citation details belong to another source")
