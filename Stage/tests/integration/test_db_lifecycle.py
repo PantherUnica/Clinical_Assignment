@@ -26,7 +26,7 @@ def _tables(settings: AdminSettings, dbname: str) -> set[str]:
 
 
 EXPECTED = {
-    Database.KNOWLEDGE: ([1], {"knowledge_source"}),
+    Database.KNOWLEDGE: ([1, 2], {"knowledge_source", "passage"}),
     Database.PATIENT: ([1], {"case_context"}),
     Database.AGENT_STATE: ([1], {"dat_run"}),
     Database.AUDIT: ([1, 2], {"audit_event"}),

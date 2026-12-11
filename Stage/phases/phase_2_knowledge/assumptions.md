@@ -27,6 +27,11 @@ The PoC joined every line of a page into one, so headings were lost and cannot b
 
 The user's choice, 2026-12-11. Details in [`ADR-004`](../../docs/decisions/ADR-004-textbook-store.md).
 
+## P2-D4 · No separate ingest role yet
+
+ADR-002 plans a database role that can only write knowledge. For now the loader uses `vetai_migrator`, which
+the service never holds. A new role means a new password; add it before anyone but the user loads data.
+
 ## Assumptions
 
 | ID | Assumption | If wrong |

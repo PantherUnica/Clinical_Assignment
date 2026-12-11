@@ -15,7 +15,7 @@ import pymupdf  # type: ignore[import-untyped, unused-ignore]
 
 from vetai.config import local_root
 from vetai.knowledge.corpus import POC, REGISTER, read_rows
-from vetai.knowledge.pages import missing_share, ocr_lines, order_doubtful, page_lines
+from vetai.knowledge.pages import margin_lines, missing_share, ocr_lines, order_jumps, page_lines
 
 LEFT_OUT = {"vaccination-schedule"}  # the user's decision P2-D2; the duplicate is skipped in the register
 TEXT_ONLY = pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES
@@ -40,9 +40,10 @@ def extract(book: dict[str, str]) -> str:
             ocr = sum(len(x.text) for x in lines) < FEW_CHARS and cached.exists()
             if ocr:
                 lines = ocr_lines(cached.read_text(encoding="utf-8"))
-            doubt = order_doubtful(lines, page.rect.width, page.rect.height)
+            size = (page.rect.width, page.rect.height)
+            jumps, margin = order_jumps(lines, *size), margin_lines(lines, *size)
             known = poc.get(number)
-            pages, scanned, doubtful = pages + 1, scanned + ocr, doubtful + doubt
+            pages, scanned, doubtful = pages + 1, scanned + ocr, doubtful + bool(jumps)
             raised += any(x.raised_digit for x in lines)
             if known and not known["ocr"]:
                 compared += 1
@@ -53,7 +54,8 @@ def extract(book: dict[str, str]) -> str:
                 "chapter": known["chapter"] if known else None,
                 "content": known is not None,  # False: the PoC dropped it as an index, contents or blank page
                 "ocr": ocr,
-                "order_doubtful": doubt,
+                "jumps": jumps,
+                "margin": margin,
                 "lines": [asdict(x) for x in lines],
             }
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

@@ -16,17 +16,17 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P2-T02.1 | Page text that keeps its lines | Claude | P2-T01.2 | IN_PROGRESS | User | |
-| P2-T02.2 | Passage builder | Claude | P2-T02.1 | TODO | User | |
-| P2-T02.3 | Store and load | Claude | P2-T02.2 | TODO | User | |
-| P2-T02.4 | Open the page | Claude | P2-T02.3 | TODO | User | |
+| P2-T02.1 | Page text that keeps its lines | Claude | P2-T01.2 | IN_REVIEW | User | `knowledge/pages.py`, `scripts/extract_pages.py`: 16 books; order jumps marked by line; `tests/safety/test_page_lines.py` |
+| P2-T02.2 | Passage builder | Claude | P2-T02.1 | IN_REVIEW | User | `knowledge/passages.py`; `tests/safety/test_passages.py`. Independent safety review not done |
+| P2-T02.3 | Store and load | Claude | P2-T02.2 | IN_REVIEW | User | Migration 0002, `scripts/load_corpus.py`: 113,466 passages; `tests/integration/test_passages_db.py`. Loader role: P2-D4 |
+| P2-T02.4 | Open the page | Claude | P2-T02.3 | IN_REVIEW | User | Checked for every passage at load; what it does not prove is in `notes.md` |
 | P2-T02.5 | Measure what can be shown | Claude | P2-T02.3 | TODO | User | |
 
 ### P2-T03 Embeddings
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P2-T03.1 | Approval and install | User | - | BLOCKED | User | Needs the user's yes to install packages and download models |
+| P2-T03.1 | Approval and install | User | - | BLOCKED | User | Needs the user's yes to install packages and download a model. Full text alone was measured and is not enough (`notes.md`) |
 | P2-T03.2 | Compare models | Claude | P2-T03.1, P2-T02.3, P2-T04.1 | TODO | User | |
 | P2-T03.3 | Embed everything | Claude | P2-T03.2 | TODO | User | |
 
@@ -34,8 +34,8 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P2-T04.1 | Question sets | Claude | - | TODO | User | |
-| P2-T04.2 | Full-text search | Claude | P2-T02.3 | TODO | User | |
+| P2-T04.1 | Question sets | Claude | - | IN_PROGRESS | User | `evaluation/questions.py`: test questions refused without the gate (tested). The PoC's 69% is not reproduced yet |
+| P2-T04.2 | Full-text search | Claude | P2-T02.3 | IN_REVIEW | User | `retrieval/fulltext.py`; measured in `notes.md`: 83% of books, 11% of pages (development) |
 | P2-T04.3 | Hybrid search | Claude | P2-T04.2, P2-T03.3 | TODO | User | |
 | P2-T04.4 | Species, several books, conflicts | Claude | P2-T04.3 | TODO | User | |
 | P2-T04.5 | Re-ranker | Claude | P2-T04.3 | TODO | User | |

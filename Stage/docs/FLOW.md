@@ -60,10 +60,10 @@ flowchart TD
     P2_T01_3["P2-T01.3<br/>Which books go in"]:::VERIFIED
   end
   subgraph P2_T02["P2-T02 Passages"]
-    P2_T02_1["P2-T02.1<br/>Page text that keeps its lines"]:::IN_PROGRESS
-    P2_T02_2["P2-T02.2<br/>Passage builder"]:::TODO
-    P2_T02_3["P2-T02.3<br/>Store and load"]:::TODO
-    P2_T02_4["P2-T02.4<br/>Open the page"]:::TODO
+    P2_T02_1["P2-T02.1<br/>Page text that keeps its lines"]:::IN_REVIEW
+    P2_T02_2["P2-T02.2<br/>Passage builder"]:::IN_REVIEW
+    P2_T02_3["P2-T02.3<br/>Store and load"]:::IN_REVIEW
+    P2_T02_4["P2-T02.4<br/>Open the page"]:::IN_REVIEW
     P2_T02_5["P2-T02.5<br/>Measure what can be shown"]:::TODO
   end
   subgraph P2_T03["P2-T03 Embeddings"]
@@ -72,8 +72,8 @@ flowchart TD
     P2_T03_3["P2-T03.3<br/>Embed everything"]:::TODO
   end
   subgraph P2_T04["P2-T04 Retrieval"]
-    P2_T04_1["P2-T04.1<br/>Question sets"]:::TODO
-    P2_T04_2["P2-T04.2<br/>Full-text search"]:::TODO
+    P2_T04_1["P2-T04.1<br/>Question sets"]:::IN_PROGRESS
+    P2_T04_2["P2-T04.2<br/>Full-text search"]:::IN_REVIEW
     P2_T04_3["P2-T04.3<br/>Hybrid search"]:::TODO
     P2_T04_4["P2-T04.4<br/>Species, several books, conflicts"]:::TODO
     P2_T04_5["P2-T04.5<br/>Re-ranker"]:::TODO

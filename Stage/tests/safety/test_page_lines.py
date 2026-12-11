@@ -9,7 +9,15 @@ from typing import Any
 
 import pytest
 
-from vetai.knowledge.pages import Line, missing_share, ocr_lines, order_doubtful, page_lines
+from vetai.knowledge.pages import (
+    Line,
+    margin_lines,
+    missing_share,
+    ocr_lines,
+    order_doubtful,
+    order_jumps,
+    page_lines,
+)
 
 pytestmark = pytest.mark.safety
 
@@ -81,3 +89,16 @@ def test_words_lost_from_a_page_are_measured() -> None:
     assert missing_share("Dogs: hyphenated 50 mg", lines) == 0.0
     assert missing_share("Dogs: placebrine", lines) == 0.5
     assert missing_share("", lines) == 0.0
+
+
+def test_the_line_where_the_order_jumps_is_found() -> None:
+    """Only the passage from there on is doubtful, not the whole page."""
+    read = [line("a", 0, 20), line("a", 0, 30), line("b", 110, 20), line("a again", 0, 25), line("a", 0, 35)]
+    assert order_jumps(read, *PAGE) == [3]
+    assert margin_lines([line("12", 110, 94), line("a", 0, 20)], *PAGE) == [0]
+
+
+def test_a_bullet_in_a_symbol_font_is_not_read_as_a_letter() -> None:
+    spans = [span("r ", font="LCIRCLE10"), span("Dogs: r 50 mg")]
+    [one] = page_lines({"blocks": [{"lines": [{"spans": spans, "bbox": (0, 0, 9, 9)}]}]})
+    assert one.text == "\N{BULLET} Dogs: r 50 mg"
