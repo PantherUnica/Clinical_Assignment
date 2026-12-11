@@ -1,4 +1,4 @@
-"""The vet reads the book's own sentence, never a rewording, for anything that could do harm (P1-D8).
+"""The vet reads the book's own passage, never a rewording, for anything that could do harm (P1-D8).
 
 Every claim below is wrong, and each one got past the verifier in the independent review of 2026-12-10.
 Whatever the verifier thinks of it, the answer must show the book's words with what turns them round
@@ -187,11 +187,6 @@ WRONG: dict[str, tuple[str, str | None, str, str | None, str]] = {
 }
 
 
-# The wrong claims the verifier lets through, so the book's words are what protects the vet. The others are
-# refused outright. Pinned, so that a change in either direction is seen.
-SHOWN: set[str] = set()
-
-
 def animal(said: str) -> str:
     return "cat" if "cat" in said.lower() else "dog"
 
@@ -200,8 +195,7 @@ def animal(said: str) -> str:
 def test_a_wrong_claim_is_never_shown(name: str) -> None:
     text, quote, said, section, must_show = WRONG[name]
     response, _ = ask(text, (quote or text, said), section=section, species=animal(said))
-    assert (response.kind == "answer") == (name in SHOWN)
-    if response.kind == "answer":
+    if response.kind == "answer":  # the whole passage is shown, so the book's own correction is there too
         assert must_show in response.answer
         assert response.citations[0].quote == " ".join(text.split())
 

@@ -85,7 +85,7 @@ The user chose to show the book's own sentence. Built in `verify/excerpt.py`, `v
 `pipeline.py`; verifier 2.3.0. Safety tests first: 50 of the 56 in `test_book_words.py` failed on the old code.
 
 **Second independent review: not safe.** The model's wording no longer reached the vet, but about 50 of 58
-attacks still misled, because of where the book's sentence was cut. All are fixed, with `test_excerpt_cuts.py`:
+attacks still misled, because of where the book's sentence was cut. All are fixed, with `test_excerpt_cuts.py` (since replaced by `test_whole_passage.py`):
 
 | Problem | Fix |
 |---|---|
@@ -98,7 +98,15 @@ attacks still misled, because of where the book's sentence was cut. All are fixe
 | A warning was withheld while the dose was shown | The dose is withheld too |
 | 31 of 51 guards could be removed unnoticed by the tests | 1 of 61 now, and that one is redundant |
 
-**Third independent review:** under way.
+**Third independent review: still not safe.** Every sentence-cutting rule made a new bad cut (a section word
+cancelling a warning heading, a capital-word cut removing the verb, a neighbour supplying the missing drug).
+Doses in words ("one chew") and a topic section passing as a drug also got through.
+
+**Fix: no cutting.** The answer shows the whole passage, or nothing. All cutting code and the "warning lost"
+check are deleted. Tests: `test_whole_passage.py` (the review's attacks). Cost: only 44 of 749 good claims (6%)
+are shown on the PoC data, because most passages start or end mid-sentence. Phase 2 must fix the passages.
+
+**Fourth independent review:** all 166 earlier attacks now show the whole passage or nothing. One HIGH: a dose in words ("a tablet", "a vial") with no species named skipped the species check. Fixed (any dose-like wording needs a named species), plus lean-on words (Similarly, Then, Hence, Likewise, The above, Its). Not re-reviewed. Low, left: full-width brackets, quote marks in a section name (Phase 2).
 
 ## Gate runs on the held-out set
 

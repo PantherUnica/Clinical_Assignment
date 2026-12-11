@@ -27,7 +27,7 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P1-T03.1 | Synthetic adversarial set, failing tests first | Claude | - | IN_REVIEW | User | 98 synthetic cases, plus attacks on the shown answer (`test_book_words.py`, `test_excerpt_cuts.py`); every new group seen failing first (`notes.md`); all pass |
+| P1-T03.1 | Synthetic adversarial set, failing tests first | Claude | - | IN_REVIEW | User | 98 synthetic cases, plus attacks on the shown answer (`test_book_words.py`, `test_whole_passage.py`); every new group seen failing first (`notes.md`); all pass |
 | P1-T03.2 | Mutations of real claims | Claude | P1-T02.1, P1-T04.2 | IN_REVIEW | User | `evaluation/mutate.py`, 9 kinds of change and 4 harder ones, each tested |
 
 ### P1-T04 Text normalisation
@@ -54,7 +54,7 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P1-T06.1 | Sentence re-check of written text | Claude | P1-T05.7 | IN_REVIEW | User | `verify/recheck.py`: no risky sentence is kept, the rest must be the book's words in order (P1-D8); `tests/safety/test_output_recheck.py` |
-| P1-T06.2 | Context strip and extractive mode | Claude | P1-T06.1 | IN_REVIEW | User | The book's own sentence is shown (P1-D8): `verify/excerpt.py`, `tests/safety/test_excerpt_cuts.py` |
+| P1-T06.2 | Context strip and extractive mode | Claude | P1-T06.1 | IN_REVIEW | User | The book's passage is shown whole (P1-D8): `verify/excerpt.py`, `tests/safety/test_whole_passage.py` |
 
 ### P1-T07 Fail closed
 

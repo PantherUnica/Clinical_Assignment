@@ -50,21 +50,21 @@ cannot, so the strictest setting is used.
 A sentence is kept only if it ends with its markers. A marker in the middle is refused: code cannot tell
 which words it covers. The Phase 3 writer's prompt must ask for this. P1-D8 limits what a writer may say.
 
-## P1-D8 · The answer shows the book's own sentence
+## P1-D8 · The answer shows the book's own passage, whole
 
 | Option | Verdict |
 |---|---|
-| **A. Show the book's whole sentence with its heading; the claim only points at it** | **Chosen by the user, 2026-12-10** |
+| **A. Show the book's own words; the claim only points at them** | **Chosen by the user, 2026-12-10.** First as a cut sentence; changed to the whole passage after the third review |
 | B. Keep showing the model's wording and add more rules | Rejected: the review got 110 of 113 aimed mistakes past the rules |
 
 - The vet never reads the model's wording for a dose, species or warning.
 - A writer may add only sentences that carry no risk and use the book's words in the same order.
-- Neighbouring warnings and warning headings are shown too. If the code cannot show enough, it shows nothing.
-- No dose is shown unless the question names the species and the source makes the drug clear.
-- If a claim that warns could not be shown, no dose from that source is shown.
+- Nothing is cut out: every cutting rule created new misleading cuts (three reviews). The whole passage shows its own headings and warnings.
+- A passage is not shown if it starts or ends mid-sentence, is over 3,500 characters, has bracketed numbers, or has a damaged number.
+- Any number needs an asked species that the passage also names. A dose claim needs its drug in its fields.
 
-**What it asks of Phase 2:** passages must start and end at whole sentences, and each must carry the drug's
-name as its section. Without the name, its doses are not shown.
+**What it asks of Phase 2:** passages must be short, start and end at whole sentences, and name the drug. Only 6% of the PoC's
+verified claims have such a passage. The UI can later highlight the quoted sentence inside it.
 
 ## Assumptions
 

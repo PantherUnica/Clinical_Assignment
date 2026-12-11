@@ -21,7 +21,8 @@ MAX_CHARS = 3_500  # about a page
 # A first sentence that leans on one before the passage.
 _LEANS = re.compile(
     r"(?:It|This|That|These|Those|They|Such|However|Therefore|Thus|Also|But|And|Or|Instead|Otherwise"
-    r"|Alternatively|In addition|In these|In this|In such|If so|If not|If this|Except|Unless|Only)\b"
+    r"|Alternatively|Similarly|Then|Hence|Likewise|The above|Its|In addition"
+    r"|In these|In this|In such|If so|If not|If this|Except|Unless|Only)\b"
 )
 _FINISHED = re.compile(r"[.!?][)\]\"'\N{RIGHT DOUBLE QUOTATION MARK}]*\s*$")
 _BRACKETED = re.compile(r"\[[^\]a-z]*\d[^\]a-z]*\]", re.IGNORECASE)  # "[2]", "[1, 3]"
@@ -62,7 +63,7 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
         return Excerpt(reason=RejectReason.UNREADABLE_NUMBER)
     # No dose without a confirmed species. Any number may be a dose.
     named = {m.species for m in species_mentions(prepared.key)}
-    if _ANY_NUMBER.search(prepared.key) and (asked is None or not named):
+    if (_ANY_NUMBER.search(prepared.key) or holds_a_dose(prepared.key)) and (asked is None or not named):
         return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)
     if asked is not None and named and asked.value not in named:
         return Excerpt(reason=RejectReason.SPECIES_MISMATCH)

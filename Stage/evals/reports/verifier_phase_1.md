@@ -10,7 +10,7 @@ claims let through counts only changes to claims the verifier accepts, plus any 
 
 > **Read this first.** "Wrong claims let through" understates the risk. Most wrong claims here hold a word
 > or number the quote does not have, the easy case. On the harder test below, the verifier let 29% through.
-> That is why the answer shows the book's own sentence, never the claim (decision P1-D8).
+> That is why the answer shows the book's own passage, never the claim (decision P1-D8).
 
 ## Results
 
@@ -27,15 +27,16 @@ claims let through counts only changes to claims the verifier accepts, plus any 
   removed). **They have not been read**, because that would spoil the set. Later versions have not been
   scored on it.
 
-## How often the book's sentence can be shown (development)
+## How often the book's passage can be shown, whole (development)
 
 | Result for a good claim | Claims of 749 |
 |---|---:|
-| **Book sentence shown** | **155 (21%)** |
+| **Whole passage shown** | **44 (6%)** |
 | Refused by the verifier | 334 |
-| Withheld: the passage does not make clear which drug the dose is for | 199 |
-| Withheld: no species in the claim or beside the dose | 38 |
-| Withheld: too long, or cut off | 23 |
+| Withheld: a dose claim without its drug in its fields | 65 |
+| Withheld: a number, but no species asked or named | 149 |
+| Withheld: starts or ends mid-sentence, or too long | 153 |
+| Withheld: bracketed numbers like [2] | 4 |
 
 Most of what is withheld is doses, because the PoC's passages do not carry the drug's name. Phase 2 must add
 it. Claims are asked about the species they name.

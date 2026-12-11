@@ -14,13 +14,14 @@ approval to download) and a vet's review of a sample (P1-T09.2, no vet named).
 | Same verdicts on repeat runs in separate processes | Verdict hashes match; CI repeats the test |
 | Error rates measured; held-out set scored once | Section 3, and [`verifier_phase_1.md`](verifier_phase_1.md) |
 | Verifier down means no answer | Outage tests for the verifier, entailment model, re-check, writer and audit: all give `blocked` |
-| `check.ps1` passes | Exit 0 on 2026-12-10: 644 tests, 54 of them on the real database |
+| `check.ps1` passes | Exit 0 on 2026-12-10: 635 tests, 54 of them on the real database |
 
 ## 2. What changed after the first review
 
 The first version showed the model's sentence if the verifier accepted it. An independent review broke that:
 the verifier cannot tell which word goes with which. You chose option A, so **the answer now shows the book's
-own sentence, with its heading and any warning beside it**. When the code cannot show enough, it shows nothing.
+own passage, whole, with nothing cut out**. A cut can lose a heading, a warning, a drug or a species, and three
+reviews found a new bad cut each time. When a passage could mislead by itself, it is not shown.
 
 ## 3. How good it is
 
@@ -29,7 +30,7 @@ own sentence, with its heading and any warning beside it**. When the code cannot
 | Good claims refused by the verifier | 44.6% | 40.5% |
 | Wrong claims let through, easy test | 1 of 803 (true in the book) | 4 of 469 |
 | Wrong claims let through, **harder test** | **21 of 73** | not run |
-| Good claims that end with a book sentence shown | **155 of 749 (21%)** | not run |
+| Good claims whose whole passage can be shown | **44 of 749 (6%)** | not run |
 
 - **The verifier alone is not safe**, which is why its wording is never shown.
 - **It answers little on the PoC's data**, mostly because those passages do not say which drug a dose is for.
@@ -38,14 +39,15 @@ own sentence, with its heading and any warning beside it**. When the code cannot
 
 ## 4. Safety reviews
 
-Two independent reviews each found the answer unsafe; all their findings are fixed. **A third is under way.**
+Three independent reviews each found the answer unsafe while it cut sentences out of passages. The third showed
+that cutting itself is the cause, so cutting was removed (P1-D8). A fourth review of the new design found no cut or reworded text, and one high problem: a dose written in words (a tablet, a vial) skipped the species check. Fixed, with tests. Not re-reviewed.
 
 ## 5. What exists now
 
 | Area | What it does | Where |
 |---|---|---|
 | Verifier 2.3.0 | Checks each claim's source, quote, numbers, units, species, route, frequency, negation and wording | `src/vetai/verify/gate.py`, `src/vetai/text/` |
-| Book sentences | Finds the whole sentence to show, or gives a reason not to | `src/vetai/verify/excerpt.py` |
+| Book passages | Shows the passage whole, or gives a reason not to | `src/vetai/verify/excerpt.py` |
 | Writer re-check | Keeps only harmless sentences in the book's own words | `src/vetai/verify/recheck.py` |
 | Fail closed | Any failure gives `blocked`, and is audited | `src/vetai/pipeline.py` |
 | Evaluation tools | Metrics, hashed datasets, a guarded held-out set, automatic wrong claims | `src/vetai/evaluation/`, `scripts/eval_verifier.py` |
@@ -56,7 +58,7 @@ The live service still answers `no_evidence` to everything: there is no knowledg
 
 | Limit | Handled in |
 |---|---|
-| A passage that starts or ends in mid-sentence can read as a whole one | P2: cut passages at sentences |
+| Answers are whole passages, long (up to 3,500 characters), and only 6% of PoC claims qualify; most PoC passages start or end mid-sentence | P2: short passages that start and end at sentences and name the drug; the UI can highlight the quoted sentence |
 | A dose is shown only if the passage's section names its drug | P2: store the drug's name |
 | A wrong number printed in the book, or damaged into a believable one, cannot be seen | P2: corpus check |
 | Warnings worded in ways the code does not know are not recognised | P2, P4, and the vet's review |
