@@ -1,0 +1,164 @@
+[
+  {
+    "book_id": "bsava-formulary",
+    "title": "BSAVA Small Animal Formulary",
+    "edition": "6th edition",
+    "file": "BSAVA_formulations_document.pdf",
+    "sha256": "0f0bc711d387a1a859a36d90c3cc35d3d9de14062000f65402a735d59be821e9",
+    "size": 3403956,
+    "skipped": false
+  },
+  {
+    "book_id": "blackwell-5min-canine-feline",
+    "title": "Blackwell's Five-Minute Veterinary Consult: Canine and Feline",
+    "edition": "6th edition",
+    "file": "Blackwell's Five-Minute Veterinary Consult - Canine and Feline .pdf",
+    "sha256": "95726b48106cc9e15abf932cd63a90b9e14cd625dce48adc59d79346a873b1d2",
+    "size": 33400255,
+    "skipped": false
+  },
+  {
+    "book_id": "applied-pharmacology-vet-tech",
+    "title": "Applied Pharmacology for Veterinary Technicians",
+    "edition": "6th edition",
+    "file": "books_library/Applied Pharmacology for Veterinary Technicians, 6th Edition (1).pdf",
+    "sha256": "0d1f7a232249a8f9e26bac6dacee167421e9fa388698ac2e0cc3cdd359138a03",
+    "size": 10236748,
+    "skipped": false
+  },
+  {
+    "book_id": "blackwell-5min-dermatology",
+    "title": "Blackwell's Five-Minute Veterinary Consult Clinical Companion: Small Animal Dermatology",
+    "edition": "",
+    "file": "books_library/Blackwell's Five-Minute Veterinary Consult Clinical Companion _ Small Animal Dermatology ( PDFDrive ).pdf",
+    "sha256": "200e3e90191d7b247cea9102b23f0f0430959b0b6fe2d9f7209a9e85e3c8b878",
+    "size": 163412156,
+    "skipped": false
+  },
+  {
+    "book_id": "ettinger-internal-medicine",
+    "title": "Ettinger's Textbook of Veterinary Internal Medicine",
+    "edition": "9th edition",
+    "file": "books_library/Ettinger’s Textbook of Veterinary Internal Medicine, 9th Edition.pdf",
+    "sha256": "2a05f3facb734dad83281231dc836420c82bf9b5a31cdbadaa790813f6b88861",
+    "size": 234196984,
+    "skipped": false
+  },
+  {
+    "book_id": "muller-kirk-dermatology",
+    "title": "Muller and Kirk's Small Animal Dermatology",
+    "edition": "6th edition",
+    "file": "books_library/Muller and Kirk's Small Animal Dermatology, 6th Edition ( PDFDrive ).pdf",
+    "sha256": "0e387c8c691285c6c54f7d7e7650a095cbf8cfc01d5e3103cbf16eaac54ae250",
+    "size": 135098595,
+    "skipped": false
+  },
+  {
+    "book_id": "plumbs-drug-handbook",
+    "title": "Plumb's Veterinary Drug Handbook",
+    "edition": "7th edition",
+    "file": "books_library/Plumbs Veterinary drug handbook.pdf",
+    "sha256": "ec8acd335b441fee79b2c645fad6e43ad8498313f7730a400241276deb622b63",
+    "size": 19383187,
+    "skipped": false
+  },
+  {
+    "book_id": "radiography-dog-cat",
+    "title": "Radiography of the Dog and Cat: Guide to Making and Interpreting Radiographs",
+    "edition": "2nd edition",
+    "file": "books_library/Radiography of the Dog and Cat Guide to Making and Interpreting Radiographs, 2nd Edition (VetBooks.ir).pdf",
+    "sha256": "d8d6f135705c49a32242b51b2b98cb51779a5bd5e3b0e7ee6b3ed3189ce36661",
+    "size": 148374696,
+    "skipped": false
+  },
+  {
+    "book_id": "saunders-solutions-dermatology",
+    "title": "Saunders Solutions in Veterinary Practice: Small Animal Dermatology",
+    "edition": "1st edition",
+    "file": "books_library/Saunders Solutions in Veterinary Practice_ Small Animal Dermatology, 1e ( PDFDrive ).pdf",
+    "sha256": "28e019debafcb8ac6efe36dd90dfc370b4c74acb4a135ba1cd37e54e67051a83",
+    "size": 46317094,
+    "skipped": false
+  },
+  {
+    "book_id": "saunders-vet-dictionary",
+    "title": "Saunders Comprehensive Veterinary Dictionary",
+    "edition": "5th edition",
+    "file": "books_library/Saunders-Comprehensive-Veterinary-Dictionary-5th-Edition.pdf",
+    "sha256": "ba7aff02d7532a6a315f667ae3773a6f109dcf2fc2a3980e29cd16ee63d4cb91",
+    "size": 157037372,
+    "skipped": false
+  },
+  {
+    "book_id": "slatter-ophthalmology",
+    "title": "Slatter's Fundamentals of Veterinary Ophthalmology",
+    "edition": "6th edition",
+    "file": "books_library/Slatter's Fundamentals of Veterinary Ophthalmology, 6th Edition (VetBooks.ir).pdf",
+    "sha256": "0e44b9d788a586e04bad241a7dd7e3abc1dcd42bc72f755c045fa6d3c915d70b",
+    "size": 125653393,
+    "skipped": false
+  },
+  {
+    "book_id": "dermatology-color-atlas",
+    "title": "Small Animal Dermatology: A Color Atlas and Therapeutic Guide",
+    "edition": "2nd edition",
+    "file": "books_library/Small Animal Dermatology_ A Color Atlas and Therapeutic Guide Second Edition.pdf",
+    "sha256": "43b716fad0918267b5d9d0c1c9c3172c1f5cd7a031e0aa900a91c1dc222c02c3",
+    "size": 91842871,
+    "skipped": false
+  },
+  {
+    "book_id": "differential-diagnosis-lists",
+    "title": "Small Animal Medical Differential Diagnosis: A Book of Lists",
+    "edition": "2nd edition",
+    "file": "books_library/Small Animal Medical Differential Diagnosis - A Book of Lists,.pdf",
+    "sha256": "258a68613d429f103be1e3141cbc817270533ff2c81c5ce61b6ec7734125c9d3",
+    "size": 3697415,
+    "skipped": false
+  },
+  {
+    "book_id": "fossum-small-animal-surgery",
+    "title": "Small Animal Surgery (Fossum)",
+    "edition": "4th edition",
+    "file": "books_library/Small Animal Surgery.pdf",
+    "sha256": "ccf14dfa233c323f7fad688e1f4b248c32649335e8821429e74d33edccd82f32",
+    "size": 93652705,
+    "skipped": false
+  },
+  {
+    "book_id": "merck-vet-manual",
+    "title": "The Merck Veterinary Manual",
+    "edition": "11th edition",
+    "file": "books_library/The-Merck-Veterinary-Manual-11th-Edition.pdf",
+    "sha256": "74cad3a50833d72877d70b9118399b71b76ca7da9263b621aa13e04033d60923",
+    "size": 205452048,
+    "skipped": false
+  },
+  {
+    "book_id": "wsava-essential-medicines",
+    "title": "WSAVA List of Essential Medicines for Cats and Dogs",
+    "edition": "2020",
+    "file": "books_library/WSAVA_List_of_Essential_Medicines_for_Cats_and_Dogs_final.pdf",
+    "sha256": "079ab4108e2e2a255702ac22cce915fac4c770f5643f4e33af08a7257cb6eb23",
+    "size": 682436,
+    "skipped": false
+  },
+  {
+    "book_id": "wsava-essential-medicines-dup",
+    "title": "Veterinary Drug Index 3 by WSAVA",
+    "edition": "",
+    "file": "books_library/Veterinary Drug Index 3 by WSAVA.pdf",
+    "sha256": "079ab4108e2e2a255702ac22cce915fac4c770f5643f4e33af08a7257cb6eb23",
+    "size": 682436,
+    "skipped": true
+  },
+  {
+    "book_id": "vaccination-schedule",
+    "title": "Veterinary Vaccination Schedule",
+    "edition": "",
+    "file": "books_library/Veterinary Vaccination Schedule.pdf",
+    "sha256": "ec94a96c27665826f63626a74d988606614117516490a218b5f82504dbfd3d07",
+    "size": 429042,
+    "skipped": false
+  }
+]

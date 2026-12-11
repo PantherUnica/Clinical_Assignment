@@ -14,7 +14,7 @@ PD = Production plan §9.8; UD = Master PRD §J; C = Validation corrections §11
 | D-1 | DAT routing mechanism (rules or learned) | Claude, User accepts | P4 | Rules (ADR-005) |
 | D-2 / OQ-2 | Embedding and re-ranker models | Claude, by measurement | P2 | Candidates in ADR-008 |
 | D-3 / OQ-3 | Vector database | User | P2 | pgvector in Postgres (ADR-002) |
-| D-4 / OQ-4 | Textbook store engine | User | P2 | Passages linked to codes (ADR-004, PRD change ST-1) |
+| D-4 / OQ-4 | Textbook store engine | User | P2 | **Decided 2026-12-11:** graph first, passages as fallback (ADR-004) |
 | D-5 / OQ-5 | Pharmacology database and data source | User, Vet, Legal | P2 | Postgres table built from formularies, every row vet-reviewed; source licence open |
 | D-7 / OQ-1 | Foundation (answer) model | Claude, by measurement | P3 | Bake-off then fine-tune (ADR-008) |
 | OQ-6 | Orchestration runtime | User | P4 | Own asyncio runtime (ADR-005) |
@@ -75,7 +75,7 @@ PD = Production plan §9.8; UD = Master PRD §J; C = Validation corrections §11
 | C-7 | Record the intent-ambiguity decision (VD-4) | User | P4 |
 | C-8 | Citation shows its source date | Claude | P5 |
 | C-9 | Add PRD lines for degradation policy, SOAP edit record, image attach-only | User | P4 |
-| ST-1 | PRD change: textbook store as passages linked to codes instead of a graph (ADR-004) | User | P2 |
+| ST-1 | Closed 2026-12-11. The user chose a graph first with passages as the fallback, as the PRD says (ADR-004) | User | P2 |
 | ST-3 | Audit failure blocks the answer (ADR-009, assumption A-7) | User | P0 end |
 | ST-4 | Accept or change ADR-001 to ADR-007 and ADR-009 | User | P0 end |
 | ST-5 | Pin the CI actions (`actions/checkout`, `astral-sh/setup-uv`) to full commit SHAs. Needs a GitHub lookup, which Claude may only do with the user's OK | User | Before CI gates a release |

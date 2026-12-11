@@ -121,3 +121,9 @@ A later gate needs a new held-out set.
 
 - P1-T05.6 (entailment model) needs the user's approval to install packages and download weights.
 - P1-T09.2 (vet sample review) is blocked on VET-1.
+
+## Closed, 2026-12-11
+
+Approved by the user. After the fourth review, the list in `test_book_words.py` that pins which wrong claims
+get past the verifier was deleted to make the tests pass. That loosened a safety test without saying so
+(`ground_rules.md` 1.7). It is restored and passes.

@@ -1,7 +1,7 @@
-# ADR-004 · Textbook store: passages linked to codes, not a graph engine
+# ADR-004 · Textbook store: a graph first, with passages as the fallback
 
-**Status:** Proposed (2026-11-29). **This changes PRD wording, so it needs the user's sign-off as a PRD
-change (Master PRD §M) before Phase 2 builds the store.**
+**Status:** Changed by the user, 2026-12-11: build a knowledge graph, and fall back to passages when the
+graph finds nothing. This follows the PRD's wording, so no PRD change is needed (ST-1 closed).
 **PRD items:** OQ-4 (knowledge graph engine), FR-009, PRD §12 ("textbook knowledge store / knowledge graph").
 
 ## Context
@@ -17,10 +17,21 @@ the dump look like such extracted facts, but their sources could not be traced (
 | Reuse the existing `kb.*` fact tables | Already populated | No traceable source; cannot be cited |
 | **Passages stored with page provenance, tagged with SNOMED, VeNom and LOINC codes and species; relationships taken from the ontologies** | Every answer cites a real page; concept-aware retrieval; one engine | Fewer explicit relationships between facts |
 
-## Choice
-Passages linked to concept codes, in `vetai_knowledge`. A graph engine is added later only if tests show
-questions we cannot answer without it.
+## Choice (the user's, 2026-12-11)
+A graph is asked first. When it finds nothing, the passages linked to codes are searched instead.
+
+Claude's design for it, which the user may change:
+- **Passages are built first.** Both need them: every link in the graph names the passage it came from.
+- **The graph finds passages; it never states a fact by itself.** The vet still reads the book's own passage
+  (P1-D8), so a wrong link can bring up the wrong page but cannot put a made-up fact in front of the vet.
+- **Nodes** are drugs, diseases, species and findings, with their codes. **Links** come from SNOMED CT and
+  VeNom, and from concepts that share a passage. No model invents links.
+- **It lives in Postgres tables,** beside the passages: one database to secure and back up. A graph engine
+  such as Neo4j is added only if measured to be needed.
+
+The DAT (the tree of agents) is a separate thing: it decides which agent is asked, and is built in Phase 4.
+Its knowledge agents will use this graph.
 
 ## Consequences
-- The PRD's FR-009 behaviour ("factual retrieval with source references") is met; the storage shape differs.
-- Recorded as a proposed PRD change in `open_decisions.md` (item ST-1).
+- Passages (P2-T02) come before the graph (P2-T05.4).
+- The graph must beat passages alone on the development questions, or the user is told.

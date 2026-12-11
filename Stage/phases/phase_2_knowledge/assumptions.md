@@ -1,0 +1,35 @@
+# Phase 2 assumptions and decisions
+
+Cross-phase decisions are in [`../../docs/decisions/`](../../docs/decisions/).
+
+## P2-D1 · How to read the PDFs again (A, approved by the user 2026-12-11)
+
+The PoC joined every line of a page into one, so headings were lost and cannot be recovered from its text.
+
+| Option | For | Against |
+|---|---|---|
+| **A. PyMuPDF, as the PoC used** | Gives font size and position, so headings and columns can be told apart | A new package; its free licence (AGPL) needs a legal check before the product ships. Kept at version 1: version 2 also installs a layout model whose licence is not stated. It is a development tool only, not part of the service |
+| B. `pdftotext`, already installed with Git | Nothing to install | No font sizes; headings must be guessed, and a wrong guess can misplace a warning; version 4.00 from 2017 |
+| C. Keep the PoC's text | No work | No headings: this is why only 6% of claims can be shown |
+
+**Why A:** a heading that is guessed wrongly is the failure the Phase 1 reviews kept finding.
+
+## P2-D2 · Which books go in (accepted by the user, 2026-12-11)
+
+| Decision | Why |
+|---|---|
+| Leave out the duplicate WSAVA file | Same bytes |
+| Leave out the vaccination schedule | 8 pages, with no author, publisher or edition recorded |
+| Keep the dictionary out of search results | 5,041 passages that could crowd out the textbooks, and 33% are whole |
+| Load Muller and Kirk, but never show its doses | Every page was scanned, and a misread digit cannot be seen |
+
+## P2-D3 · Graph first, passages as the fallback
+
+The user's choice, 2026-12-11. Details in [`ADR-004`](../../docs/decisions/ADR-004-textbook-store.md).
+
+## Assumptions
+
+| ID | Assumption | If wrong |
+|---|---|---|
+| P2-A1 | Headings can be told from body text by font | The books concerned get shorter, unheaded passages, whose doses are not shown |
+| P2-A2 | The laptop can embed about 36,000 passages overnight | A smaller model, or fewer books |

@@ -2,11 +2,12 @@
 
 ## Now
 
-- **Active phase:** P1 Trust core, built and reviewed, **waiting for the user's approval**. Exit report:
-  `evals/reports/phase_1_exit.md`. Task status: `phases/phase_1_trust_core/tasks.md`.
+- **Active phase:** P2 Knowledge foundation, started 2026-12-11. Task status:
+  `phases/phase_2_knowledge/tasks.md`. Phase 1 was approved the same day.
 - **How answers work now (P1-D8):** the answer shows the book's own passage, whole, never the model's wording.
-- **Blocked in Phase 1:** P1-T05.6 (entailment model: approval to download) and P1-T09.2 (a vet, VET-1).
-- **Waiting on the user:** Phase 1 approval, and the older decisions ST-3 to ST-7.
+- **Carried over from Phase 1, still blocked:** P1-T05.6 (entailment model, proposed for P3) and P1-T09.2
+  (a vet, VET-1).
+- **Waiting on the user:** see `phases/phase_2_knowledge/notes.md`, and the older decisions ST-3 to ST-7.
 
 ## Done
 
@@ -66,10 +67,9 @@
 
 ## Next
 
-1. The user approves Phase 1.
-2. On approval of Phase 1: plan Phase 2 (knowledge foundation) in full task cards.
+Phase 2, in the order of its `tasks.md`.
 
 ## Resume checkpoint
 
-Read `CLAUDE.md`, then this file, then `phases/phase_1_trust_core/tasks.md` and `notes.md`, then run
+Read `CLAUDE.md`, then this file, then `phases/phase_2_knowledge/tasks.md` and `notes.md`, then run
 `python plot.py`. Start the stack with `.\scripts\up.ps1`; verify with `.\scripts\check.ps1`.

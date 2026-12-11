@@ -14,8 +14,8 @@ flowchart LR
   classDef BLOCKED fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
   P0["P0 Foundation<br/>29/29 tasks verified"]:::VERIFIED
-  P1["P1 Trust core and evaluation<br/>0/27 tasks verified"]:::IN_REVIEW
-  P2["P2 Knowledge foundation<br/>not planned yet"]:::TODO
+  P1["P1 Trust core and evaluation<br/>25/27 tasks verified"]:::VERIFIED
+  P2["P2 Knowledge foundation<br/>1/28 tasks verified"]:::IN_PROGRESS
   P3["P3 Local model and fine-tuning<br/>not planned yet"]:::TODO
   P4["P4 Clinical intelligence<br/>not planned yet"]:::TODO
   P5["P5 Product<br/>not planned yet"]:::TODO
@@ -44,7 +44,7 @@ flowchart LR
   AUTH_1 -.-> P5
 ```
 
-## 2. Active phase: P1 Trust core and evaluation (tasks and dependencies)
+## 2. Active phase: P2 Knowledge foundation (tasks and dependencies)
 
 ```mermaid
 flowchart TD
@@ -54,87 +54,86 @@ flowchart TD
   classDef CHANGES_REQUESTED fill:#FFF3E0,stroke:#EF6C00,color:#E65100;
   classDef BLOCKED fill:#FFEBEE,stroke:#C62828,color:#B71C1C;
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
-  subgraph P1_T01["P1-T01 Evaluation harness"]
-    P1_T01_1["P1-T01.1<br/>Metrics: retrieval, citation, verifier rates"]:::IN_REVIEW
-    P1_T01_2["P1-T01.2<br/>Dataset manifests and hash check"]:::IN_REVIEW
-    P1_T01_3["P1-T01.3<br/>PoC baseline record"]:::IN_REVIEW
-    P1_T01_4["P1-T01.4<br/>Verifier evaluation runner"]:::IN_REVIEW
+  subgraph P2_T01["P2-T01 Corpus audit"]
+    P2_T01_1["P2-T01.1<br/>Book register with hashes"]:::IN_REVIEW
+    P2_T01_2["P2-T01.2<br/>Extraction quality report"]:::IN_REVIEW
+    P2_T01_3["P2-T01.3<br/>Which books go in"]:::VERIFIED
   end
-  subgraph P1_T02["P1-T02 Data splits"]
-    P1_T02_1["P1-T02.1<br/>Development and held-out claim sets, split b"]:::IN_REVIEW
-    P1_T02_2["P1-T02.2<br/>Freeze the held-out set"]:::IN_REVIEW
-    P1_T02_3["P1-T02.3<br/>Seen questions and leakage check"]:::IN_REVIEW
+  subgraph P2_T02["P2-T02 Passages"]
+    P2_T02_1["P2-T02.1<br/>Page text that keeps its lines"]:::IN_PROGRESS
+    P2_T02_2["P2-T02.2<br/>Passage builder"]:::TODO
+    P2_T02_3["P2-T02.3<br/>Store and load"]:::TODO
+    P2_T02_4["P2-T02.4<br/>Open the page"]:::TODO
+    P2_T02_5["P2-T02.5<br/>Measure what can be shown"]:::TODO
   end
-  subgraph P1_T03["P1-T03 Adversarial safety set"]
-    P1_T03_1["P1-T03.1<br/>Synthetic adversarial set, failing tests fir"]:::IN_REVIEW
-    P1_T03_2["P1-T03.2<br/>Mutations of real claims"]:::IN_REVIEW
+  subgraph P2_T03["P2-T03 Embeddings"]
+    P2_T03_1["P2-T03.1<br/>Approval and install"]:::BLOCKED
+    P2_T03_2["P2-T03.2<br/>Compare models"]:::TODO
+    P2_T03_3["P2-T03.3<br/>Embed everything"]:::TODO
   end
-  subgraph P1_T04["P1-T04 Text normalisation"]
-    P1_T04_1["P1-T04.1<br/>Text cleanup with position map"]:::IN_REVIEW
-    P1_T04_2["P1-T04.2<br/>Clinical tokens: quantities, units, frequenc"]:::IN_REVIEW
+  subgraph P2_T04["P2-T04 Retrieval"]
+    P2_T04_1["P2-T04.1<br/>Question sets"]:::TODO
+    P2_T04_2["P2-T04.2<br/>Full-text search"]:::TODO
+    P2_T04_3["P2-T04.3<br/>Hybrid search"]:::TODO
+    P2_T04_4["P2-T04.4<br/>Species, several books, conflicts"]:::TODO
+    P2_T04_5["P2-T04.5<br/>Re-ranker"]:::TODO
   end
-  subgraph P1_T05["P1-T05 Verifier v2"]
-    P1_T05_1["P1-T05.1<br/>Verdict contract and source checks"]:::IN_REVIEW
-    P1_T05_2["P1-T05.2<br/>Quote check"]:::IN_REVIEW
-    P1_T05_3["P1-T05.3<br/>Fact binding: quantities, route, frequency, "]:::IN_REVIEW
-    P1_T05_4["P1-T05.4<br/>Negation polarity"]:::IN_REVIEW
-    P1_T05_5["P1-T05.5<br/>Added-content check"]:::IN_REVIEW
-    P1_T05_6["P1-T05.6<br/>Entailment model, reject only, pinned"]:::BLOCKED
-    P1_T05_7["P1-T05.7<br/>Gate assembly, version and config hash"]:::IN_REVIEW
+  subgraph P2_T05["P2-T05 Ontology"]
+    P2_T05_1["P2-T05.1<br/>What is in the dumps"]:::TODO
+    P2_T05_2["P2-T05.2<br/>Load chosen tables"]:::TODO
+    P2_T05_3["P2-T05.3<br/>Map text to codes"]:::TODO
+    P2_T05_4["P2-T05.4<br/>Knowledge graph"]:::TODO
   end
-  subgraph P1_T06["P1-T06 Output re-check"]
-    P1_T06_1["P1-T06.1<br/>Sentence re-check of written text"]:::IN_REVIEW
-    P1_T06_2["P1-T06.2<br/>Context strip and extractive mode"]:::IN_REVIEW
+  subgraph P2_T06["P2-T06 PubMed Central slice"]
+    P2_T06_1["P2-T06.1<br/>Scope and approval"]:::BLOCKED
+    P2_T06_2["P2-T06.2<br/>Fetch and load"]:::TODO
   end
-  subgraph P1_T07["P1-T07 Fail closed"]
-    P1_T07_1["P1-T07.1<br/>Verifier gate in the pipeline"]:::IN_REVIEW
-    P1_T07_2["P1-T07.2<br/>Outage tests"]:::IN_REVIEW
+  subgraph P2_T07["P2-T07 Pharmacology"]
+    P2_T07_1["P2-T07.1<br/>Schema and no-data rule"]:::TODO
+    P2_T07_2["P2-T07.2<br/>Draft rows for a short drug list"]:::TODO
+    P2_T07_3["P2-T07.3<br/>Vet review"]:::BLOCKED
   end
-  subgraph P1_T08["P1-T08 Calibration"]
-    P1_T08_1["P1-T08.1<br/>False rejects on the development set; thresh"]:::IN_REVIEW
-    P1_T08_2["P1-T08.2<br/>False accepts on mutations; determinism"]:::IN_REVIEW
+  subgraph P2_T08["P2-T08 Versioning"]
+    P2_T08_1["P2-T08.1<br/>Corpus version, rebuild and rollback"]:::TODO
   end
-  subgraph P1_T09["P1-T09 Phase close"]
-    P1_T09_1["P1-T09.1<br/>Integrated review and safety review"]:::IN_REVIEW
-    P1_T09_2["P1-T09.2<br/>Vet review of a sample of verdicts"]:::BLOCKED
-    P1_T09_3["P1-T09.3<br/>Exit report and handover"]:::IN_REVIEW
+  subgraph P2_T09["P2-T09 Phase close"]
+    P2_T09_1["P2-T09.1<br/>Gate run and reviews"]:::TODO
+    P2_T09_2["P2-T09.2<br/>Exit report and handover"]:::TODO
   end
-  P1_T01_2 --> P1_T01_3
-  P1_T01_2 --> P1_T01_4
-  P1_T05_7 --> P1_T01_4
-  P1_T01_2 --> P1_T02_1
-  P1_T02_1 --> P1_T02_2
-  P1_T02_1 --> P1_T02_3
-  P1_T02_1 --> P1_T03_2
-  P1_T04_2 --> P1_T03_2
-  P1_T04_1 --> P1_T04_2
-  P1_T04_1 --> P1_T05_1
-  P1_T05_1 --> P1_T05_2
-  P1_T04_2 --> P1_T05_3
-  P1_T05_2 --> P1_T05_3
-  P1_T05_2 --> P1_T05_4
-  P1_T05_2 --> P1_T05_5
-  P1_T05_7 --> P1_T05_6
-  P1_T05_3 --> P1_T05_7
-  P1_T05_4 --> P1_T05_7
-  P1_T05_5 --> P1_T05_7
-  P1_T05_7 --> P1_T06_1
-  P1_T06_1 --> P1_T06_2
-  P1_T05_7 --> P1_T07_1
-  P1_T07_1 --> P1_T07_2
-  P1_T01_4 --> P1_T08_1
-  P1_T02_1 --> P1_T08_1
-  P1_T01_4 --> P1_T08_2
-  P1_T03_2 --> P1_T08_2
-  P1_T01_3 --> P1_T09_1
-  P1_T02_2 --> P1_T09_1
-  P1_T02_3 --> P1_T09_1
-  P1_T06_2 --> P1_T09_1
-  P1_T07_2 --> P1_T09_1
-  P1_T08_1 --> P1_T09_1
-  P1_T08_2 --> P1_T09_1
-  P1_T08_1 --> P1_T09_2
-  P1_T09_1 --> P1_T09_3
+  P2_T01_1 --> P2_T01_2
+  P2_T01_2 --> P2_T01_3
+  P2_T01_2 --> P2_T02_1
+  P2_T02_1 --> P2_T02_2
+  P2_T02_2 --> P2_T02_3
+  P2_T02_3 --> P2_T02_4
+  P2_T02_3 --> P2_T02_5
+  P2_T03_1 --> P2_T03_2
+  P2_T02_3 --> P2_T03_2
+  P2_T04_1 --> P2_T03_2
+  P2_T03_2 --> P2_T03_3
+  P2_T02_3 --> P2_T04_2
+  P2_T04_2 --> P2_T04_3
+  P2_T03_3 --> P2_T04_3
+  P2_T04_3 --> P2_T04_4
+  P2_T04_3 --> P2_T04_5
+  P2_T05_1 --> P2_T05_2
+  P2_T05_2 --> P2_T05_3
+  P2_T05_3 --> P2_T05_4
+  P2_T02_3 --> P2_T05_4
+  P2_T06_1 --> P2_T06_2
+  P2_T02_3 --> P2_T06_2
+  P2_T07_1 --> P2_T07_2
+  P2_T02_2 --> P2_T07_2
+  P2_T07_2 --> P2_T07_3
+  P2_T03_3 --> P2_T08_1
+  P2_T02_4 --> P2_T09_1
+  P2_T02_5 --> P2_T09_1
+  P2_T04_4 --> P2_T09_1
+  P2_T04_5 --> P2_T09_1
+  P2_T05_4 --> P2_T09_1
+  P2_T07_1 --> P2_T09_1
+  P2_T08_1 --> P2_T09_1
+  P2_T09_1 --> P2_T09_2
 ```
 
 ## 3. Finished product: how one question is answered

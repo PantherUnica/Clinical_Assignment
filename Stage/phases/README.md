@@ -41,7 +41,7 @@ flowchart LR
 passages; OCR damage to digits; licence and pinned version of the entailment model; thresholds set on
 the development set only.
 
-## P2 · Knowledge foundation (provisional)
+## P2 · Knowledge foundation (planned in full: [`phase_2_knowledge/phase.md`](phase_2_knowledge/phase.md); outline kept for history)
 
 | Task | Subtasks |
 |---|---|
