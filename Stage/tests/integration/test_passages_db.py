@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 
+import numpy as np
 import psycopg
 import pytest
 
@@ -14,7 +15,9 @@ from vetai.evaluation.questions import load_questions, required_book_recall
 from vetai.knowledge.corpus import BookFile
 from vetai.knowledge.passages import Built
 from vetai.knowledge.store import load_book
+from vetai.models.embedding import DIMENSIONS, VERSION, Vectors, literal
 from vetai.retrieval import search
+from vetai.retrieval.hybrid import hybrid, nearest
 
 pytestmark = pytest.mark.integration
 
@@ -95,6 +98,49 @@ def test_headings_are_searched_and_odd_questions_are_safe(conn: psycopg.Connecti
 def test_the_dictionary_is_kept_out_of_results(conn: psycopg.Connection) -> None:
     load_book(conn, book("saunders-vet-dictionary"), [passage("d", 0, "Fictozolam: a made-up drug.")])
     assert search(conn, "fictozolam") == []
+
+
+def towards(axis: int) -> Vectors:
+    vector: Vectors = np.zeros(DIMENSIONS, dtype=np.float32)
+    vector[axis] = 1
+    return vector
+
+
+def give_vector(conn: psycopg.Connection, passage_id: str, *vectors: Vectors) -> None:
+    for part, vector in enumerate(vectors):
+        conn.execute(
+            "INSERT INTO passage_vector SELECT input_md5, %s, %s, %s FROM passage WHERE passage_id = %s",
+            (VERSION, part, literal(vector), passage_id),
+        )
+
+
+def test_search_by_meaning_and_by_words_are_joined(conn: psycopg.Connection) -> None:
+    load_book(conn, book("a"), [passage("a", 0, "Fictozolam is sedative."), passage("a", 1, "Other words.")])
+    load_book(conn, book("b"), [passage("b", 0, "Fictozolam calms."), passage("b", 1, "Unrelated.")])
+    give_vector(conn, "a:000001", towards(1), towards(0))  # a long passage: its second part is the close one
+    give_vector(conn, "b:000000", towards(0))
+    give_vector(conn, "b:000001", towards(2))
+    assert [f.passage_id for f in nearest(conn, towards(0), limit=2)] == ["a:000001", "b:000000"]
+    assert hybrid(conn, "fictozolam", towards(0))[0].passage_id == "b:000000"  # best in both
+    assert [f.source_id for f in hybrid(conn, "fictozolam", towards(0), per_book=1)] == ["b", "a"]
+
+
+def test_loading_a_book_again_keeps_its_vectors(conn: psycopg.Connection) -> None:
+    load_book(conn, book("a"), [passage("a", 0, "Fictozolam is sedative.")])
+    give_vector(conn, "a:000000", towards(0))
+    load_book(conn, book("a"), [passage("a", 0, "Fictozolam is sedative.")])
+    assert len(nearest(conn, towards(0))) == 1
+    load_book(conn, book("a"), [passage("a", 0, "Fictozolam is not sedative.")])  # new text: no old vector
+    assert nearest(conn, towards(0)) == []
+
+
+@pytest.mark.safety
+def test_search_by_meaning_does_not_find_what_may_not_be_shown(conn: psycopg.Connection) -> None:
+    load_book(conn, book("a"), [passage("a", 0, "Fictozolam is sedative.", None, "after_jump")])
+    load_book(conn, book("saunders-vet-dictionary"), [passage("d", 0, "Fictozolam: a made-up drug.")])
+    give_vector(conn, "a:000000", towards(0))
+    give_vector(conn, "d:000000", towards(0))
+    assert nearest(conn, towards(0)) == hybrid(conn, "fictozolam", towards(0)) == []
 
 
 def test_the_test_questions_are_refused_outside_the_gate() -> None:

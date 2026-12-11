@@ -15,7 +15,7 @@ flowchart LR
   classDef TODO fill:#F5F5F5,stroke:#9E9E9E,color:#424242;
   P0["P0 Foundation<br/>29/29 tasks verified"]:::VERIFIED
   P1["P1 Trust core and evaluation<br/>25/27 tasks verified"]:::VERIFIED
-  P2["P2 Knowledge foundation<br/>1/28 tasks verified"]:::IN_PROGRESS
+  P2["P2 Knowledge foundation<br/>2/28 tasks verified"]:::IN_PROGRESS
   P3["P3 Local model and fine-tuning<br/>not planned yet"]:::TODO
   P4["P4 Clinical intelligence<br/>not planned yet"]:::TODO
   P5["P5 Product<br/>not planned yet"]:::TODO
@@ -64,41 +64,41 @@ flowchart TD
     P2_T02_2["P2-T02.2<br/>Passage builder"]:::IN_REVIEW
     P2_T02_3["P2-T02.3<br/>Store and load"]:::IN_REVIEW
     P2_T02_4["P2-T02.4<br/>Open the page"]:::IN_REVIEW
-    P2_T02_5["P2-T02.5<br/>Measure what can be shown"]:::TODO
+    P2_T02_5["P2-T02.5<br/>Measure what can be shown"]:::IN_REVIEW
   end
   subgraph P2_T03["P2-T03 Embeddings"]
-    P2_T03_1["P2-T03.1<br/>Approval and install"]:::BLOCKED
-    P2_T03_2["P2-T03.2<br/>Compare models"]:::TODO
-    P2_T03_3["P2-T03.3<br/>Embed everything"]:::TODO
+    P2_T03_1["P2-T03.1<br/>Approval and install"]:::VERIFIED
+    P2_T03_2["P2-T03.2<br/>Compare models"]:::BLOCKED
+    P2_T03_3["P2-T03.3<br/>Embed everything"]:::IN_REVIEW
   end
   subgraph P2_T04["P2-T04 Retrieval"]
-    P2_T04_1["P2-T04.1<br/>Question sets"]:::IN_PROGRESS
+    P2_T04_1["P2-T04.1<br/>Question sets"]:::IN_REVIEW
     P2_T04_2["P2-T04.2<br/>Full-text search"]:::IN_REVIEW
-    P2_T04_3["P2-T04.3<br/>Hybrid search"]:::TODO
-    P2_T04_4["P2-T04.4<br/>Species, several books, conflicts"]:::TODO
-    P2_T04_5["P2-T04.5<br/>Re-ranker"]:::TODO
+    P2_T04_3["P2-T04.3<br/>Hybrid search"]:::IN_REVIEW
+    P2_T04_4["P2-T04.4<br/>Species, several books, conflicts"]:::IN_REVIEW
+    P2_T04_5["P2-T04.5<br/>Re-ranker"]:::BLOCKED
   end
   subgraph P2_T05["P2-T05 Ontology"]
-    P2_T05_1["P2-T05.1<br/>What is in the dumps"]:::TODO
-    P2_T05_2["P2-T05.2<br/>Load chosen tables"]:::TODO
-    P2_T05_3["P2-T05.3<br/>Map text to codes"]:::TODO
-    P2_T05_4["P2-T05.4<br/>Knowledge graph"]:::TODO
+    P2_T05_1["P2-T05.1<br/>What is in the dumps"]:::IN_REVIEW
+    P2_T05_2["P2-T05.2<br/>Load chosen tables"]:::IN_REVIEW
+    P2_T05_3["P2-T05.3<br/>Map text to codes"]:::IN_REVIEW
+    P2_T05_4["P2-T05.4<br/>Knowledge graph"]:::IN_REVIEW
   end
   subgraph P2_T06["P2-T06 PubMed Central slice"]
     P2_T06_1["P2-T06.1<br/>Scope and approval"]:::BLOCKED
     P2_T06_2["P2-T06.2<br/>Fetch and load"]:::TODO
   end
   subgraph P2_T07["P2-T07 Pharmacology"]
-    P2_T07_1["P2-T07.1<br/>Schema and no-data rule"]:::TODO
-    P2_T07_2["P2-T07.2<br/>Draft rows for a short drug list"]:::TODO
+    P2_T07_1["P2-T07.1<br/>Schema and no-data rule"]:::IN_REVIEW
+    P2_T07_2["P2-T07.2<br/>Draft rows for a short drug list"]:::BLOCKED
     P2_T07_3["P2-T07.3<br/>Vet review"]:::BLOCKED
   end
   subgraph P2_T08["P2-T08 Versioning"]
-    P2_T08_1["P2-T08.1<br/>Corpus version, rebuild and rollback"]:::TODO
+    P2_T08_1["P2-T08.1<br/>Corpus version, rebuild and rollback"]:::IN_REVIEW
   end
   subgraph P2_T09["P2-T09 Phase close"]
-    P2_T09_1["P2-T09.1<br/>Gate run and reviews"]:::TODO
-    P2_T09_2["P2-T09.2<br/>Exit report and handover"]:::TODO
+    P2_T09_1["P2-T09.1<br/>Gate run and reviews"]:::BLOCKED
+    P2_T09_2["P2-T09.2<br/>Exit report and handover"]:::IN_PROGRESS
   end
   P2_T01_1 --> P2_T01_2
   P2_T01_2 --> P2_T01_3

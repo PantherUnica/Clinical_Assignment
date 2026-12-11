@@ -34,4 +34,5 @@ Its knowledge agents will use this graph.
 
 ## Consequences
 - Passages (P2-T02) come before the graph (P2-T05.4).
-- The graph must beat passages alone on the development questions, or the user is told.
+- The graph must beat passages alone on the development questions, or the user is told. **Measured
+  2026-12-11: it does not when asked first; joined with the search it helps a little (P2-D5).**

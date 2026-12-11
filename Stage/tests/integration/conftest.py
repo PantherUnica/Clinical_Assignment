@@ -56,6 +56,7 @@ def scratch_db(settings: AdminSettings) -> Iterator[Callable[[], str]]:
                 )
             )
         with connect(settings, name, DbRole.SUPERUSER, autocommit=True) as conn:
+            conn.execute("CREATE EXTENSION IF NOT EXISTS vector")  # as setup does for vetai_knowledge
             conn.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
             conn.execute(
                 sql.SQL("ALTER SCHEMA public OWNER TO {}").format(sql.Identifier(DbRole.MIGRATOR.value))

@@ -34,11 +34,19 @@ not mean that search is good. **A search model is needed (P2-T03).**
 - Safety tests were written with the code and seen failing first: `tests/safety/test_passages.py`.
   **No independent safety review of the passage builder yet.**
 
+## Gate run, 2026-12-11: not met
+
+56% of required books, against the PoC's 69% (`evals/reports/retrieval.md`). The held-out questions are
+spent. **Never score them again.** Only passages that may be shown are embedded.
+
+Seen failing first: `tests/integration/test_pharmacology.py` (no module yet). Then seven guards were broken
+one by one, and the tests caught all seven.
+
 ## Next three actions
 
-1. Search model (P2-T03), if the user approves the download.
-2. Ontology dump audit (P2-T05.1) and the pharmacology no-data rule (P2-T07.1): neither needs a model.
-3. Independent safety review of the passage builder.
+1. The user decides how to go on after the gate (below).
+2. Independent safety review of Phase 2, with the user's yes.
+3. Fix what it finds, then close the phase.
 
 ## Found: book passages are in git
 
@@ -51,7 +59,10 @@ decision.
 
 | Decision | Blocks |
 |---|---|
-| Install ML packages and download embedding models | P2-T03 |
+| **How to go on after the missed gate** (`evals/reports/phase_2_exit.md`) | Closing Phase 2 |
+| Yes to an independent safety review by a sub-agent | P2-T09.1 |
+| Other search models and a re-ranker | P2-T03.2, P2-T04.5 |
 | Calls to PubMed Central | P2-T06 |
+| A short drug list | P2-T07.2 |
 | A vet (VET-1) | P2-T07.3 |
 | Book passages in git | Nothing, but the files are already pushed |

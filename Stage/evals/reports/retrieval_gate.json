@@ -1,0 +1,257 @@
+{
+ "questions": 26,
+ "books": "56%",
+ "poc_books": "69%",
+ "fact_pages": "8 of 57",
+ "rows": [
+  {
+   "id": "mb-02",
+   "books": 0.5,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": [
+    "muller-kirk-dermatology"
+   ]
+  },
+  {
+   "id": "mb-03",
+   "books": 0.5,
+   "poc_books": 0.5,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": [
+    "vaccination-schedule"
+   ]
+  },
+  {
+   "id": "mb-05",
+   "books": 0.5,
+   "poc_books": 0.5,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": [
+    "slatter-ophthalmology"
+   ]
+  },
+  {
+   "id": "mb-06",
+   "books": 1.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-07",
+   "books": 1.0,
+   "poc_books": 0.5,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-09",
+   "books": 1.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-10",
+   "books": 0.5,
+   "poc_books": 0.5,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": [
+    "applied-pharmacology-vet-tech"
+   ]
+  },
+  {
+   "id": "mb-11",
+   "books": 1.0,
+   "poc_books": 0.5,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-13",
+   "books": 0.5,
+   "poc_books": 1.0,
+   "fact_pages": "1 of 2",
+   "by": "passages",
+   "missing": [
+    "blackwell-5min-canine-feline"
+   ]
+  },
+  {
+   "id": "mb-14",
+   "books": 1.0,
+   "poc_books": 1.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-16",
+   "books": 0.6666666666666666,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 3",
+   "by": "graph",
+   "missing": [
+    "ettinger-internal-medicine"
+   ]
+  },
+  {
+   "id": "mb-17",
+   "books": 0.6666666666666666,
+   "poc_books": 0.3333333333333333,
+   "fact_pages": "1 of 3",
+   "by": "graph",
+   "missing": [
+    "plumbs-drug-handbook"
+   ]
+  },
+  {
+   "id": "mb-18",
+   "books": 0.0,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 3",
+   "by": "passages",
+   "missing": [
+    "bsava-formulary",
+    "plumbs-drug-handbook",
+    "wsava-essential-medicines"
+   ]
+  },
+  {
+   "id": "mb-20",
+   "books": 0.0,
+   "poc_books": 0.6666666666666666,
+   "fact_pages": "0 of 3",
+   "by": "graph",
+   "missing": [
+    "applied-pharmacology-vet-tech",
+    "plumbs-drug-handbook",
+    "wsava-essential-medicines"
+   ]
+  },
+  {
+   "id": "mb-21",
+   "books": 0.3333333333333333,
+   "poc_books": 0.6666666666666666,
+   "fact_pages": "0 of 3",
+   "by": "passages",
+   "missing": [
+    "fossum-small-animal-surgery",
+    "muller-kirk-dermatology"
+   ]
+  },
+  {
+   "id": "mb-22",
+   "books": 1.0,
+   "poc_books": 1.0,
+   "fact_pages": "1 of 3",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-23",
+   "books": 1.0,
+   "poc_books": 0.3333333333333333,
+   "fact_pages": "0 of 3",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-24",
+   "books": 0.6666666666666666,
+   "poc_books": 0.6666666666666666,
+   "fact_pages": "0 of 3",
+   "by": "graph",
+   "missing": [
+    "muller-kirk-dermatology"
+   ]
+  },
+  {
+   "id": "mb-26",
+   "books": 0.5,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 2",
+   "by": "passages",
+   "missing": [
+    "ettinger-internal-medicine"
+   ]
+  },
+  {
+   "id": "mb-27",
+   "books": 0.5,
+   "poc_books": 0.5,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": [
+    "vaccination-schedule"
+   ]
+  },
+  {
+   "id": "mb-28",
+   "books": 1.0,
+   "poc_books": 0.5,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "mb-29",
+   "books": 0.6666666666666666,
+   "poc_books": 0.6666666666666666,
+   "fact_pages": "0 of 3",
+   "by": "graph",
+   "missing": [
+    "applied-pharmacology-vet-tech"
+   ]
+  },
+  {
+   "id": "mb-37",
+   "books": 0.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": [
+    "saunders-vet-dictionary"
+   ]
+  },
+  {
+   "id": "mb-38",
+   "books": 0.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": [
+    "vaccination-schedule"
+   ]
+  },
+  {
+   "id": "mb-39",
+   "books": 0.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": [
+    "differential-diagnosis-lists"
+   ]
+  },
+  {
+   "id": "mb-40",
+   "books": 0.0,
+   "poc_books": 1.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": [
+    "saunders-vet-dictionary"
+   ]
+  }
+ ]
+}

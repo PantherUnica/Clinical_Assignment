@@ -12,6 +12,12 @@
 | Re-ranker | `Qwen/Qwen3-Reranker-0.6B`, `BAAI/bge-reranker-v2-m3` | PoC: none |
 | Entailment check (verifier, may only reject) | A small natural-language-inference model, pinned by revision | none |
 
+## Decided so far
+
+**Embeddings, 2026-12-11:** `BAAI/bge-base-en-v1.5`, the only one the user approved. The other two were **not
+compared**, and the Phase 2 gate was not met with it (`evals/reports/retrieval.md`), so this stays open.
+No re-ranker was tried.
+
 ## How it will be decided
 Same frozen passages for every answer model; scored on accuracy, citation accuracy, multi-book synthesis,
 conflict reporting, correct and wrong refusals, speed and memory on the laptop, cost, and licence. A

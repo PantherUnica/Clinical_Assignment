@@ -32,6 +32,24 @@ The user's choice, 2026-12-11. Details in [`ADR-004`](../../docs/decisions/ADR-0
 ADR-002 plans a database role that can only write knowledge. For now the loader uses `vetai_migrator`, which
 the service never holds. A new role means a new password; add it before anyone but the user loads data.
 
+## P2-D5 · Join the graph with the search (Claude, 2026-12-11; the user may change it)
+
+Chosen on the 8 development questions, **before** the held-out questions were run. Top 6 passages:
+
+| Method | Required books | Right page, of 19 facts |
+|---|---:|---:|
+| PoC | 67% | 39% by the PoC's own measure |
+| Full text | 83% | 11% |
+| Meaning (bge-base) | **90%** | 11% |
+| Full text and meaning | 79% | 16% |
+| Graph first (P2-D3 as decided) | 73% | 5% |
+| **Graph, full text and meaning joined** | 79% | **21%** |
+
+- **The graph asked first is worse than passages alone**, which ADR-004 said the user must be told.
+- Joined, the graph adds one right page and loses no book, so it stays, as one of three rankings.
+- Meaning alone finds more books, but the right page matters more to a vet, and full text is what finds an
+  exact drug name. With 8 questions none of these gaps is certain.
+
 ## Assumptions
 
 | ID | Assumption | If wrong |

@@ -29,3 +29,21 @@ Passages are the PoC's. 25,918 of 36,224 (72%) start with a capital letter and e
 
 "Damaged number" is a rough count by pattern: it misses wrong but believable numbers, and some
 hits are harmless.
+
+## How many good claims can be shown (P2-T02.5)
+
+`scripts/eval_showable.py`, on the 749 good development claims, matched to the new passages by their quote.
+**49 can be shown (7%), against 44 (6%) on the PoC's passages.** No rule was loosened.
+
+| Result | Claims |
+|---|---:|
+| Shown | 49 |
+| Quote not found in one passage (38 of them span two) | 335 |
+| Passage may not be shown: mostly its start or end is unclear | 168 |
+| The passage has a number but does not say which species | 93 |
+| Refused by the verifier | 86 |
+| The dose's drug is not named in the passage | 10 |
+| No clear context | 8 |
+
+The 335 say little: the PoC put its text together differently. Of the 414 that could be matched, 12% can be
+shown.

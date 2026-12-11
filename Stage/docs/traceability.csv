@@ -3,12 +3,12 @@ FR-001,FR,Authenticated access for credentialed vets only,MVP,P5,,T-AUTH-01,PLAN
 FR-002,FR,Patient and species context capture,MVP,P5,,T-CTX-01/02,PLANNED
 FR-003,FR,Context retained across follow-up questions,MVP,P5,,T-CTX-01/02,PLANNED
 FR-004,FR,Species detection carried through every step,MVP,P4,,T-SPE-01,PLANNED
-FR-005,FR,Clinical concept mapping to SNOMED CT VeNom and LOINC,MVP,P2,,T-ONT-01,PLANNED
+FR-005,FR,Clinical concept mapping to SNOMED CT VeNom and LOINC,MVP,P2,P2-T05.3,T-ONT-01,IN_PROGRESS
 FR-006,FR,Query decomposition into focused sub-questions,MVP,P4,,T-DEC-01,PLANNED
 FR-007,FR,DAT orchestration with parallel parent-child dispatch,MVP,P4,,T-DAT-01/02,PLANNED
 FR-008,FR,Literature retrieval (RAG over PubMed Central),MVP,P2,,T-RET-01,PLANNED
-FR-009,FR,Textbook factual knowledge retrieval,MVP,P2,,T-KG-01,PLANNED
-FR-010,FR,Species-specific pharmacology retrieval with explicit no data,MVP,P2,,T-PHA-01/02,PLANNED
+FR-009,FR,Textbook factual knowledge retrieval,MVP,P2,P2-T04.3,T-KG-01,IN_PROGRESS
+FR-010,FR,Species-specific pharmacology retrieval with explicit no data,MVP,P2,P2-T07.1,T-PHA-01/02,IN_PROGRESS
 FR-011,FR,Specialist agents (Internal Medicine in MVP),MVP,P4,,T-SPC-01,PLANNED
 FR-012,FR,Evidence ranking and synthesis with a claim-to-source map,MVP,P4,,T-SYN-01,PLANNED
 FR-013,FR,Deterministic citation verification,MVP,P1,P1-T05.7,T-CIT-01/02,IN_PROGRESS
@@ -55,7 +55,7 @@ NFR-005,NFR,Security: authentication authorisation and encryption,MVP,P5,,T-SEC-
 NFR-006,NFR,Observability: traces logs and metrics for every run,MVP,P0,P0-T06.3,JSON logs carry the trace ID; redaction test,PLANNED
 NFR-007,NFR,Maintainability: pluggable agents and sources,MVP,P4,,A new agent or source is added without redesign,PLANNED
 NFR-008,NFR,Reproducible citation verification,MVP,P1,P1-T08.2,Repeat runs give identical verdicts (T-CIT-01/02),IN_PROGRESS
-NFR-009,NFR,Provenance (source_id to span) never lost,MVP,P2,,Every passage opens to its page; provenance kept at every stage,PLANNED
+NFR-009,NFR,Provenance (source_id to span) never lost,MVP,P2,P2-T02.4,Every passage opens to its page; provenance kept at every stage,IN_PROGRESS
 NFR-010,NFR,Portability: models and stores behind interfaces,MVP,P0,P0-T05.4,Fake provider swap; outside providers off by default,PLANNED
 UX-001,UX,Visible openable citations,MVP,P5,,T-UI-01,PLANNED
 UX-002,UX,Honest progress stages instead of a frozen screen,MVP,P5,,UI shows stage progress during a query,PLANNED
