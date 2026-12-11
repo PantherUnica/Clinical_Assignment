@@ -143,3 +143,22 @@ def test_the_service_sees_only_reviewed_doses(conn: psycopg.Connection, settings
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 app.execute(statement)
+
+
+@pytest.mark.safety
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "DELETE FROM drug_dose_review",
+        "UPDATE drug_dose_review SET approved = true",
+        "TRUNCATE drug_dose_review",
+    ],
+)
+def test_a_review_cannot_be_changed_or_removed(conn: psycopg.Connection, statement: str) -> None:
+    """Otherwise a rejected dose could be served again (safety review, Phase 2)."""
+    dose = add(conn)
+    review(conn, dose, "Vet One", "Vet Two")
+    review(conn, dose, "Vet Three", approved=False)
+    with pytest.raises(psycopg.errors.RaiseException), conn.transaction():
+        conn.execute(statement)
+    assert lookup(conn, "fictozolam", Species.DOG).status == "no_data"

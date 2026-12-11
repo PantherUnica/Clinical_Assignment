@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Any
 
-from vetai.evaluation.datasets import DatasetError, HeldOutError
+from vetai.evaluation.datasets import DatasetError, HeldOutError, load_claim_set, load_manifest
 from vetai.knowledge.corpus import POC
 
 QUESTIONS = POC / "eval" / "multibook" / "questions.jsonl"
@@ -27,6 +28,36 @@ def load_questions(split: str = "dev", *, gate: bool = False) -> list[dict[str, 
         raise DatasetError("the PoC question file has changed")
     rows = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
     return [r for r in rows if r["split"] == split and r["required_books"]]
+
+
+_REPORTS = {"bsava": "BSAVA_formulary", "bw": "Blackwells_5min_consult"}
+_BOOKS = {  # the PoC's first names for two books
+    "bsava-formulations-document": "bsava-formulary",
+    "blackwell-s-five-minute-veterinary-consult-canine-and-feline": "blackwell-5min-canine-feline",
+}
+_CHUNK = re.compile(r"(.+)_p(\d+)_\d+")
+
+
+def load_page_questions() -> list[tuple[str, set[tuple[str, int]]]]:
+    """Development questions about one book, each with the (book, page) that answered it in the PoC.
+
+    Another page may answer as well, and the PoC's own search chose these, so they can compare our methods
+    with each other but not with the PoC.
+    """
+    text: dict[str, str] = {}
+    for prefix, name in _REPORTS.items():
+        report = POC / "eval" / "reports" / f"{name}_100_QA_results_correct_books.md"
+        for m in re.finditer(r"^\*\*(\d+)\. (.+?)\*\*\s*$", report.read_text(encoding="utf-8"), re.MULTILINE):
+            text[f"{prefix}-{int(m[1]):03d}"] = m[2]
+    pages: dict[str, set[tuple[str, int]]] = {}
+    for case in load_claim_set(load_manifest("poc_claims_dev_v1")).cases:
+        if case.question_id not in text:
+            continue
+        for source_id in case.claim.source_ids:
+            if chunk := _CHUNK.fullmatch(source_id):
+                book, page = _BOOKS.get(chunk[1], chunk[1]), int(chunk[2])
+                pages.setdefault(case.question_id, set()).update({(book, page), (book, page + 1)})
+    return [(text[i], found) for i, found in sorted(pages.items())]
 
 
 def required_book_recall(required: list[str], found: list[str]) -> float:

@@ -14,22 +14,24 @@ from vetai.text.clinical import species_mentions
 
 _DEPTH = 100  # how many passages of each search are joined
 _K = 60  # the usual constant of reciprocal rank fusion
+_GRAPH = 0.25  # how much the graph's ranking counts beside the others (P2-D6)
 
 _NEAREST = """
 WITH best AS (
     SELECT input_md5, min(embedding <=> %(vector)s::vector) AS distance
     FROM passage_vector WHERE model = %(model)s GROUP BY input_md5
 )
-SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable, 1 - b.distance
-FROM best b JOIN passage p USING (input_md5)
+SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable,
+       2 - b.distance - coalesce(c.distance, b.distance) AS score, p.chapter
+FROM best b JOIN passage p USING (input_md5) LEFT JOIN best c ON c.input_md5 = md5(p.chapter)
 WHERE p.showable AND p.searchable
-ORDER BY b.distance, p.passage_id
+ORDER BY score DESC, p.passage_id
 LIMIT %(limit)s
 """
 
 
 def nearest(conn: psycopg.Connection, vector: Vectors, *, limit: int = _DEPTH) -> list[Found]:
-    """The passages that may be shown whose meaning is closest. Every one is compared: none is skipped."""
+    """The passages that may be shown closest in meaning, with their chapter's. Every one is compared."""
     rows = conn.execute(_NEAREST, {"vector": literal(vector), "model": VERSION, "limit": limit}).fetchall()
     return [Found(*row) for row in rows]
 
@@ -44,22 +46,28 @@ def capped(found: list[Found], *, limit: int = 6, per_book: int = 2) -> list[Fou
     return out[:limit]
 
 
-def fuse(*rankings: list[Found]) -> list[Found]:
+def fuse(*rankings: list[Found], graph: list[Found] | None = None) -> list[Found]:
     """One list from several, by place in each (reciprocal rank fusion): their scores cannot be compared."""
     score: dict[str, float] = {}
     by_id: dict[str, Found] = {}
-    for ranking in rankings:
+    for weight, ranking in [*((1.0, r) for r in rankings), (_GRAPH, graph or [])]:
         for place, f in enumerate(ranking, start=1):
-            score[f.passage_id] = score.get(f.passage_id, 0.0) + 1 / (_K + place)
+            score[f.passage_id] = score.get(f.passage_id, 0.0) + weight / (_K + place)
             by_id.setdefault(f.passage_id, f)
     return [by_id[i] for i in sorted(score, key=lambda i: (-score[i], i))]
 
 
 def for_species(found: list[Found], species: Species | None) -> list[Found]:
-    """Without the passages that are about other animals only. One that names no animal is kept."""
+    """Without the passages that are about other animals only. One that names no animal is kept.
+
+    One that names the asked animal and another is kept too: which of them a dose is for, the verifier checks.
+    """
     if species is None:
         return found
-    named = [{m.species for m in species_mentions(_key(f"{f.section or ''}. {f.body}"))} for f in found]
+    named = [
+        {m.species for m in species_mentions(_key(f"{f.chapter or ''}. {f.section or ''}. {f.body}"))}
+        for f in found
+    ]
     return [f for f, animals in zip(found, named, strict=True) if not animals or species.value in animals]
 
 
@@ -73,14 +81,11 @@ def hybrid(
     vector: Vectors,
     *,
     species: Species | None = None,
-    also: list[Found] | None = None,
+    graph: list[Found] | None = None,
     limit: int = 6,
     per_book: int = 2,
 ) -> list[Found]:
-    """The best passages that may be shown, by words and by meaning, at most `per_book` from one book.
-
-    `also` is a third ranking, the graph's.
-    """
+    """The best passages that may be shown, by words and by meaning, at most `per_book` from one book."""
     by_words = search(conn, question, limit=_DEPTH, per_book=_DEPTH)
-    found = for_species(fuse(by_words, nearest(conn, vector), also or []), species)
+    found = for_species(fuse(by_words, nearest(conn, vector), graph=graph), species)
     return capped(found, limit=limit, per_book=per_book)

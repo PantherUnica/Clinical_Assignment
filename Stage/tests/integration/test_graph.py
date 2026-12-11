@@ -136,3 +136,14 @@ def test_the_version_follows_the_content(conn: psycopg.Connection) -> None:
     assert changed["corpus"] != first["corpus"] and changed["ontology"] == first["ontology"]
     load_book(conn, book("b"), [passage("b", 0, "Fictitis in cats is severe.")])
     assert knowledge_version(conn) == first
+
+
+@pytest.mark.safety
+@pytest.mark.parametrize("chapter", ["Feline fictitis", "Fictitis in queens", "Mares and foals"])
+def test_a_chapter_about_another_species_rules_its_passages_out(
+    conn: psycopg.Connection, chapter: str
+) -> None:
+    load_book(conn, book("c"), [passage("c", 0, "Fictitis is treated at home.")])
+    conn.execute("UPDATE passage SET chapter = %s WHERE source_id = 'c'", (chapter,))
+    found = find(conn, "What is fictitis?", towards(0), species=Species.DOG)
+    assert {p.source_id for p in found.passages} == {"a"}

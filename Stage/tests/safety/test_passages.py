@@ -173,3 +173,13 @@ def test_a_long_stretch_without_headings_is_quick() -> None:
 def test_a_passage_may_start_at_a_bullet() -> None:
     [one] = made("\N{BULLET} Dogs do very well.", "\N{BULLET} Cats do not.")
     assert one.text == "Dogs do very well. \N{BULLET} Cats do not." and one.showable
+
+
+def test_a_passage_does_not_start_with_a_sentence_that_leans_on_the_one_before() -> None:
+    """Cut off from it, "It must not be repeated" no longer says what "it" is (safety review, Phase 2)."""
+    parts = made(
+        "Fictozolam is toxic to cats. " * 60 + "It must not be repeated within a day. Cats are small."
+    )
+    assert len(parts) > 1 and not any(p.text.startswith("It ") for p in parts)
+    [alone] = made("It must not be repeated within a day.")
+    assert alone.reasons == ("leans",)

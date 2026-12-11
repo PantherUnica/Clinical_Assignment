@@ -7,8 +7,9 @@ import psycopg
 # Each part is every row it holds, in one fixed order. Vectors are named by their model and the text they
 # were made from, not by their numbers, which may differ in the last digit on another machine.
 _PARTS = {
-    "corpus": "SELECT concat_ws('|', passage_id, section, body_sha256, page_start, page_end, reasons::text,"
-    " searchable) AS x FROM passage",
+    "corpus": "SELECT concat_ws('|', passage_id, coalesce(section, ''), coalesce(chapter, ''),"
+    " body_sha256, page_start, page_end,"
+    " reasons::text, searchable) AS x FROM passage",
     "embedding_model": "SELECT concat_ws('|', model, input_md5, part) AS x FROM passage_vector",
     "ontology": "SELECT concat_ws('|', source_id, code, name, kind) AS x FROM ontology_concept"
     " UNION ALL SELECT concat_ws('|', source_id, code, term) FROM ontology_term"

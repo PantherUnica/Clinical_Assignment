@@ -58,7 +58,8 @@ placed AS (
     ) AS distance
     FROM scored s
 )
-SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable, placed.score
+SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable,
+       placed.score, p.chapter
 FROM placed JOIN passage p USING (passage_id)
 ORDER BY placed.score DESC, placed.distance, p.passage_id
 LIMIT 100
@@ -140,5 +141,5 @@ def find(
         why = None if found else "nothing found"
     except psycopg.Error as exc:
         found, why = [], f"failed: {type(exc).__name__}"
-    passages = hybrid(conn, question, vector, species=species, also=found, limit=limit, per_book=per_book)
+    passages = hybrid(conn, question, vector, species=species, graph=found, limit=limit, per_book=per_book)
     return Retrieved(passages, "graph" if found else "passages", why)

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from vetai.knowledge.corpus import damaged_number
+from vetai.verify.excerpt import LEANS
 
 TARGET, LONGEST = 1_500, 3_000  # characters: a passage is cut at the first sentence end after TARGET
 _HEADING_SIZE = 1.15  # a line this much bigger than the body text is a heading
@@ -178,7 +179,7 @@ def _passages(unit: list[SourceLine]) -> Iterator[tuple[str, int, int, bool, boo
     cuts = [0, *(_cuts(text)), len(text)]
     begin = 0
     for end in cuts[1:]:
-        if end < len(text) and end - begin < TARGET:
+        if end < len(text) and (end - begin < TARGET or LEANS.match(text, end)):
             continue
         if end <= begin:
             continue
@@ -246,6 +247,8 @@ def _reasons(text: str, doubtful: bool, ocr: bool, raised: bool, table: bool) ->
         out.append("damaged_number")
     if not text[:1].isupper() or not _ENDS.search(text):
         out.append("not_whole")
+    if LEANS.match(text):
+        out.append("leans")
     if len(text) > LONGEST:
         out.append("too_long")
     if len(text.split()) < 4:

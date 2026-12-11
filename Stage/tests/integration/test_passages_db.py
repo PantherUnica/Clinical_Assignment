@@ -147,3 +147,16 @@ def test_the_test_questions_are_refused_outside_the_gate() -> None:
     with pytest.raises(HeldOutError):
         load_questions("test")
     assert required_book_recall(["a", "b"], ["a", "c", "a"]) == 0.5
+
+
+def test_a_chapter_about_the_question_raises_its_passages(conn: psycopg.Connection) -> None:
+    load_book(conn, book("a"), [passage("a", 0, "Give it twice."), passage("a", 1, "Give it once.")])
+    for passage_id in ("a:000000", "a:000001"):
+        give_vector(conn, passage_id, towards(0))
+    for passage_id, chapter, axis in (("a:000000", "Other things", 3), ("a:000001", "Fictitis", 0)):
+        conn.execute("UPDATE passage SET chapter = %s WHERE passage_id = %s", (chapter, passage_id))
+        conn.execute(
+            "INSERT INTO passage_vector VALUES (md5(%s), %s, 0, %s)",
+            (chapter, VERSION, literal(towards(axis))),
+        )
+    assert [f.passage_id for f in nearest(conn, towards(0))] == ["a:000001", "a:000000"]

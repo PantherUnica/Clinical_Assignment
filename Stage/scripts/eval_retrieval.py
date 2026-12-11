@@ -1,7 +1,7 @@
 """Measure retrieval (P2-T04). Prints IDs and rates, never book text.
 
 python scripts/eval_retrieval.py           every method, on the development questions
-python scripts/eval_retrieval.py --gate    the chosen method (P2-D5), on the test questions: once only
+python scripts/eval_retrieval.py --gate    the chosen method (P2-D6), on the test questions: once only
 """
 
 from __future__ import annotations
@@ -16,7 +16,12 @@ import psycopg
 
 from vetai.config import STAGE_DIR, Database, DbRole, get_settings
 from vetai.db import connect
-from vetai.evaluation.questions import QUESTIONS, load_questions, required_book_recall
+from vetai.evaluation.questions import (
+    QUESTIONS,
+    load_page_questions,
+    load_questions,
+    required_book_recall,
+)
 from vetai.graph import find, search_graph
 from vetai.models.embedding import Embedder, Vectors
 from vetai.retrieval import search
@@ -92,9 +97,10 @@ def main() -> int:
         )
         for q in questions
     ]
-    print(f"{len(questions)} development questions, top {TOP} passages")
-    print(f"{'':<28}{'books':>7}{'fact pages':>12}{'slowest':>9}")
-    print(f"{'PoC vector search':<28}{mean(poc):>7}")
+    paged = load_page_questions()
+    print(f"{len(paged)} one-book questions (page), {len(questions)} multi-book ones; top {TOP} passages")
+    print(f"{'':<28}{'page':>6}{'books':>7}{'fact pages':>12}{'slowest':>9}")
+    print(f"{'PoC vector search':<28}{'':>6}{mean(poc):>7}")
     embedder = Embedder()
     with connect(get_settings(), Database.KNOWLEDGE, DbRole.APP) as conn:
         methods: dict[str, Callable[[str], list[Found]]] = {
@@ -107,6 +113,16 @@ def main() -> int:
             "joined (chosen)": lambda q: find(conn, q, embedder.question(q), limit=TOP).passages,
         }
         for name, method in methods.items():
+            right = [
+                float(
+                    any(
+                        (f.source_id, n) in pages
+                        for f in method(q)
+                        for n in range(f.page_start, f.page_end + 1)
+                    )
+                )
+                for q, pages in paged
+            ]
             books: list[float] = []
             facts: list[float] = []
             seconds = []
@@ -125,7 +141,10 @@ def main() -> int:
                         if f.source_id == fact["book_id"]
                     ]
                     facts.append(float(any(on_page)))
-            print(f"{name:<28}{mean(books):>7}{mean(facts):>12}{max(seconds):>8.1f}s  missing: {missing}")
+            print(
+                f"{name:<28}{mean(right):>6}{mean(books):>7}{mean(facts):>12}{max(seconds):>8.1f}s"
+                f"  missing: {missing}"
+            )
     return 0
 
 

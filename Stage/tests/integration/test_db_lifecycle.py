@@ -27,7 +27,7 @@ def _tables(settings: AdminSettings, dbname: str) -> set[str]:
 
 EXPECTED = {
     Database.KNOWLEDGE: (
-        [1, 2, 3, 4, 5, 6],
+        [1, 2, 3, 4, 5, 6, 7],
         {
             "knowledge_source",
             "passage",

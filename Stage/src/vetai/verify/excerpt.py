@@ -19,7 +19,7 @@ from vetai.verify.prepare import PreparedPassage, find_quote
 MAX_CHARS = 3_500  # about a page
 
 # A first sentence that leans on one before the passage.
-_LEANS = re.compile(
+LEANS = re.compile(
     r"(?:It|This|That|These|Those|They|Such|However|Therefore|Thus|Also|But|And|Or|Instead|Otherwise"
     r"|Alternatively|Similarly|Then|Hence|Likewise|The above|Its|In addition"
     r"|In these|In this|In such|If so|If not|If this|Except|Unless|Only)\b"
@@ -54,7 +54,7 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
     if prepared.has_instructions:
         return Excerpt(reason=RejectReason.INSTRUCTION_IN_SOURCE)
     shown = " ".join(prepared.passage.text.split())
-    starts_whole = shown[0].isupper() and not _LEANS.match(shown)
+    starts_whole = shown[0].isupper() and not LEANS.match(shown)
     if len(shown) > MAX_CHARS or len(shown.split()) < 4 or not starts_whole or not _FINISHED.search(shown):
         return Excerpt(reason=RejectReason.NO_CLEAR_CONTEXT)
     if _BRACKETED.search(shown):

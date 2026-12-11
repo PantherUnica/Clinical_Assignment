@@ -1,4 +1,4 @@
-"""Make the search model's vectors for every passage that may be shown (P2-T03.3).
+"""Make the search model's vectors for every passage that may be shown, and its chapter (P2-T03.3).
 
     python scripts/embed_corpus.py
 
@@ -16,17 +16,21 @@ from vetai.models.embedding import VERSION, Embedder, literal
 BATCH = 16
 
 _MISSING = """
-SELECT DISTINCT ON (p.input_md5) p.input_md5, coalesce(p.section || E'\\n', '') || p.body
+(SELECT DISTINCT ON (p.input_md5) p.input_md5, coalesce(p.section || E'\\n', '') || p.body
 FROM passage p
 WHERE p.showable AND p.searchable
-  AND NOT EXISTS (SELECT 1 FROM passage_vector v WHERE v.input_md5 = p.input_md5 AND v.model = %s)
+  AND NOT EXISTS (SELECT 1 FROM passage_vector v WHERE v.input_md5 = p.input_md5 AND v.model = %(model)s))
+UNION SELECT md5(p.chapter), p.chapter
+FROM passage p
+WHERE p.showable AND p.searchable AND p.chapter IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM passage_vector v WHERE v.input_md5 = md5(p.chapter) AND v.model = %(model)s)
 """
 
 
 def main() -> int:
     embedder = Embedder()
     with connect(get_admin_settings(), Database.KNOWLEDGE, DbRole.MIGRATOR) as conn:
-        todo = conn.execute(_MISSING, (VERSION,)).fetchall()
+        todo = conn.execute(_MISSING, {"model": VERSION}).fetchall()
         conn.commit()
         print(f"{len(todo):,} passages to do", flush=True)
         todo.sort(key=lambda row: len(row[1]))  # passages of one length together, so no time goes on padding
