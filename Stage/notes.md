@@ -67,8 +67,8 @@
 
 ## Next
 
-**Phase 2's gate was run and not met: 56% against 69%.** The user decides how to go on:
-`evals/reports/phase_2_exit.md`.
+**Phase 2's gate was run and not met: 56% against 69%.** The user chose to improve the
+search first: `evals/reports/phase_2_exit.md`.
 
 ## Resume checkpoint
 

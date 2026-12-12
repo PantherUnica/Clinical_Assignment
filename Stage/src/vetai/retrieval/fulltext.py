@@ -31,7 +31,7 @@ placed AS (
     FROM scored s JOIN passage p USING (passage_id)
 )
 SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable,
-       placed.score, p.chapter
+       placed.score, concat_ws(' | ', p.chapter, p.above)
 FROM placed JOIN passage p USING (passage_id)
 WHERE placed.place <= %(per_book)s
 ORDER BY placed.score DESC, p.passage_id
@@ -49,7 +49,7 @@ class Found:
     page_end: int
     showable: bool
     score: float
-    chapter: str | None = None  # for finding it, and for ruling out other species. Never shown
+    chapter: str | None = None  # and larger headings: for ruling out other species. Never shown
 
 
 def search(

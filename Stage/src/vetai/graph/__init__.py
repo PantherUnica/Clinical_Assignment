@@ -59,7 +59,7 @@ placed AS (
     FROM scored s
 )
 SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable,
-       placed.score, p.chapter
+       placed.score, concat_ws(' | ', p.chapter, p.above)
 FROM placed JOIN passage p USING (passage_id)
 ORDER BY placed.score DESC, placed.distance, p.passage_id
 LIMIT 100

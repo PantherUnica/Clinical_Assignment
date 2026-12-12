@@ -16,7 +16,8 @@
 
 **Embeddings, 2026-12-11:** `BAAI/bge-base-en-v1.5`, the only one the user approved. The other two were **not
 compared**, and the Phase 2 gate was not met with it (`evals/reports/retrieval.md`), so this stays open.
-No re-ranker was tried.
+
+**Re-ranker, 2026-12-12:** none. `BAAI/bge-reranker-base` was tried and made search worse and slower.
 
 ## How it will be decided
 Same frozen passages for every answer model; scored on accuracy, citation accuracy, multi-book synthesis,

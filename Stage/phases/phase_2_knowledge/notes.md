@@ -42,11 +42,23 @@ spent. **Never score them again.** Only passages that may be shown are embedded.
 Seen failing first: `tests/integration/test_pharmacology.py` (no module yet). Then seven guards were broken
 one by one, and the tests caught all seven.
 
+## Safety review and better search, 2026-12-11
+
+An independent review by a sub-agent: 8 findings, 2 of them high; outcomes in the exit report. The fixes are not
+re-reviewed. Seen failing first, 8 tests: `test_a_review_cannot_be_changed_or_removed`,
+`test_a_passage_does_not_start_with_a_sentence_that_leans_on_the_one_before`,
+`test_a_chapter_about_another_species_rules_its_passages_out`, `test_a_chapter_about_the_question_raises_its_passages`.
+
+The first version of the new search took 9 s and hit the database's 10 s limit. Rewritten: under 1 s.
+To rebuild after `load_corpus.py`: `add_chapters.py`, `embed_corpus.py`, `build_graph.py`, `knowledge_version.py`.
+
 ## Next three actions
 
-1. The user decides how to go on after the gate (below).
-2. Independent safety review of Phase 2, with the user's yes.
-3. Fix what it finds, then close the phase.
+1. About 30 new held-out questions, then one run of the gate.
+2. A second safety review, of the fixes only.
+
+2026-12-12: a re-ranker was tried and rejected. The larger headings above a passage are now kept (migration 0008),
+seen failing first: 3 tests in `test_passages.py` and `test_graph.py`.
 
 ## Found: book passages are in git
 
@@ -59,9 +71,8 @@ decision.
 
 | Decision | Blocks |
 |---|---|
-| **How to go on after the missed gate** (`evals/reports/phase_2_exit.md`) | Closing Phase 2 |
-| Yes to an independent safety review by a sub-agent | P2-T09.1 |
-| Other search models and a re-ranker | P2-T03.2, P2-T04.5 |
+| Who writes about 30 new held-out questions | Closing Phase 2 |
+| Other search models | P2-T03.2 |
 | Calls to PubMed Central | P2-T06 |
 | A short drug list | P2-T07.2 |
 | A vet (VET-1) | P2-T07.3 |

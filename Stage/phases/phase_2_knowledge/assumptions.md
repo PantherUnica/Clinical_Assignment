@@ -50,6 +50,21 @@ Chosen on the 8 development questions, **before** the held-out questions were ru
 - Meaning alone finds more books, but the right page matters more to a vet, and full text is what finds an
   exact drug name. With 8 questions none of these gaps is certain.
 
+## P2-D6 · After the missed gate: improve the search first (the user, 2026-12-11)
+
+Each passage is now also found by its **chapter**, from the PDF's bookmarks and running heads, and the graph's
+ranking counts a quarter as much as the others. Chosen on development questions only, now with 151 more:
+questions about one book, with the page that answered them.
+
+| Top 6 | Right page (151) | Books (8 multi-book) | Right page (19 facts) |
+|---|---:|---:|---:|
+| At the gate (P2-D5) | 69% | 79% | 21% |
+| **Now** | **81%** | **80%** | **32%** |
+
+- A chapter may be the next passage's, so it is never shown and never confirms a species or a drug. It may
+  only help to find a passage, or rule one out that is about another animal.
+- Words and meaning without the graph score the same (82%, 76%, 26%): the graph earns little.
+
 ## Assumptions
 
 | ID | Assumption | If wrong |

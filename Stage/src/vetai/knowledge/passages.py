@@ -96,6 +96,7 @@ class Built:
     page_end: int
     ocr: bool
     reasons: tuple[str, ...]  # why it is not showable; empty if it is
+    above: str | None = None  # the larger headings above its own, only for ruling out other species
 
     @property
     def showable(self) -> bool:
@@ -141,6 +142,7 @@ def is_heading(line: SourceLine, body: float) -> bool:
 
 def build(book_id: str, lines: Iterable[SourceLine], body: float) -> Iterator[Built]:
     section: str | None = None
+    open_headings: list[tuple[float, str]] = []  # (size, text), each smaller than the one before
     unit: list[SourceLine] = []
     doubtful = False  # after a jump, until the next heading: the heading above may belong elsewhere
     last_was_heading = False
@@ -150,7 +152,8 @@ def build(book_id: str, lines: Iterable[SourceLine], body: float) -> Iterator[Bu
         nonlocal count
         for text, start, end, ocr, raised, table in _passages(unit):
             reasons = _reasons(text, doubtful, ocr, raised, table)
-            yield Built(f"{book_id}:{count:06d}", section, text, start, end, ocr, reasons)
+            above = " > ".join(t for _, t in open_headings if t not in (section or ""))[:300] or None
+            yield Built(f"{book_id}:{count:06d}", section, text, start, end, ocr, reasons, above)
             count += 1
         unit.clear()
 
@@ -158,8 +161,15 @@ def build(book_id: str, lines: Iterable[SourceLine], body: float) -> Iterator[Bu
         if line.jump:
             yield from flush()
             doubtful, last_was_heading = True, False
+            open_headings.clear()
         if is_heading(line, body):
             yield from flush()
+            heading = line.text
+            if last_was_heading and open_headings and open_headings[-1][0] == line.size:
+                heading = f"{open_headings.pop()[1]} {heading}"  # one heading on two lines
+            while open_headings and open_headings[-1][0] <= line.size:
+                open_headings.pop()
+            open_headings.append((line.size, heading))
             section = f"{section} {line.text}" if last_was_heading and section else line.text
             section = section[:300]
             doubtful, last_was_heading = False, True

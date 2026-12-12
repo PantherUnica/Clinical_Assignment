@@ -16,17 +16,24 @@ _DEPTH = 100  # how many passages of each search are joined
 _K = 60  # the usual constant of reciprocal rank fusion
 _GRAPH = 0.25  # how much the graph's ranking counts beside the others (P2-D6)
 
+# Distances first, then the text of the best only: sorting the vectors or the text itself goes to disk.
 _NEAREST = """
-WITH best AS (
-    SELECT input_md5, min(embedding <=> %(vector)s::vector) AS distance
-    FROM passage_vector WHERE model = %(model)s GROUP BY input_md5
+WITH apart AS MATERIALIZED (
+    SELECT input_md5::text AS key, embedding <=> %(vector)s::vector AS distance
+    FROM passage_vector WHERE model = %(model)s
+),
+best AS MATERIALIZED (SELECT key, min(distance) AS distance FROM apart GROUP BY key),
+placed AS (
+    SELECT p.passage_id, 2 - b.distance - coalesce(c.distance, b.distance) AS score
+    FROM passage p JOIN best b ON b.key = p.input_md5::text LEFT JOIN best c ON c.key = md5(p.chapter)
+    WHERE p.showable AND p.searchable
+    ORDER BY score DESC, p.passage_id
+    LIMIT %(limit)s
 )
 SELECT p.passage_id, p.source_id, p.section, p.body, p.page_start, p.page_end, p.showable,
-       2 - b.distance - coalesce(c.distance, b.distance) AS score, p.chapter
-FROM best b JOIN passage p USING (input_md5) LEFT JOIN best c ON c.input_md5 = md5(p.chapter)
-WHERE p.showable AND p.searchable
-ORDER BY score DESC, p.passage_id
-LIMIT %(limit)s
+       placed.score, concat_ws(' | ', p.chapter, p.above)
+FROM placed JOIN passage p USING (passage_id)
+ORDER BY placed.score DESC, p.passage_id
 """
 
 

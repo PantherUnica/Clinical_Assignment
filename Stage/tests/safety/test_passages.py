@@ -183,3 +183,25 @@ def test_a_passage_does_not_start_with_a_sentence_that_leans_on_the_one_before()
     assert len(parts) > 1 and not any(p.text.startswith("It ") for p in parts)
     [alone] = made("It must not be repeated within a day.")
     assert alone.reasons == ("leans",)
+
+
+def test_a_sub_heading_does_not_hide_the_larger_heading_above_it() -> None:
+    """ "Treatment" under "Feline fictitis" is still about cats (safety review, Phase 2)."""
+    big: dict[str, object] = {"size": 16.0, "bold": True}
+    first, second, third = made(
+        ("Feline fictitis", big),
+        "Fictitis is a made-up disease.",
+        "# Treatment",
+        "Give fictozolam for a week.",
+        ("Canine fictitis", big),
+        "Fictitis is a made-up disease.",
+    )
+    assert (second.section, second.above) == ("Treatment", "Feline fictitis")
+    assert first.above is None and third.above is None  # a heading as large ends what the first one covers
+
+
+def test_a_jump_does_not_keep_the_headings_above() -> None:
+    _, after = made(("Feline fictitis", {"size": 16.0}), "Cats get it.", "> Treatment is easy.", "# Doses")[
+        :2
+    ]
+    assert after.above is None

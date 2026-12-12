@@ -21,14 +21,25 @@ Against the PoC, 6 questions are better, 9 worse and 11 the same.
 - **Even without those, this search does not beat the PoC.**
 - **It finds the right page less than half as often**, which matters more to a vet than the book.
 
-## Likely reasons, not proved
+## Why: short passages did not say what they are about
 
-- **Only 40% of passages may be shown, and only those are searched.** On the development questions, 8 of 19
-  key facts are in such a passage, so 42% is the most any search could reach.
-- Passages are about a third of the PoC's size, so six of them cover less of a book.
-- The PoC's model (OpenAI's) may be better than bge-base. Not compared: it needs an outside service.
+Found after the gate, on development questions. 17 of the 19 key facts are on a page with a passage that may be
+shown, so the safety rules were not the cause, as this report first said. The search ranked them badly: a short
+passage such as "Dogs: give twice daily" does not name its disease or drug.
 
-## Development questions: how the method was chosen
+**Fixed (P2-D6).** Each passage is now also found by its chapter:
+
+| Development questions, top 6 | At the gate | Now |
+|---|---:|---:|
+| Right page, 151 one-book questions | 69% | **81%** |
+| Right page, 19 facts of 8 multi-book questions | 21% | **32%** |
+| Required books, 8 multi-book questions | 79% | 80% |
+
+**The gate is still not met.** The gain was chosen and measured on the same questions, so a new test will probably show
+less, and the gate's own measure, required books, hardly moved. The 151 questions cannot be compared with the
+PoC: its own search picked their pages.
+
+## Development questions: how the method at the gate was chosen
 
 8 questions, 19 key facts, top 6 passages. Too few to be sure of small gaps.
 
@@ -45,9 +56,18 @@ Against the PoC, 6 questions are better, 9 worse and 11 the same.
 In hindsight these questions were too few: the chosen method scored 79% here and 56% at the gate. Meaning alone, which
 found most books here, was not run on the held-out questions, so whether it would have passed is unknown.
 
-## Re-ranker (P2-T04.5)
+## Re-ranker (P2-T04.5): tried and rejected, 2026-12-12
 
-Not tried. It needs the user's yes to a download.
+`BAAI/bge-reranker-base` re-sorted the top 20 passages. Development questions, top 6 after it:
+
+| | Right page (151) | Books (8) | Right page (19 facts) | Extra time |
+|---|---:|---:|---:|---:|
+| **Without it** | **81%** | 80% | 32% | - |
+| Re-sorting 20 passages | 75% | 80% | 32% | 8.1 s; 14.2 s at worst |
+| Its order and ours joined | 77% | 80% | 32% | the same |
+
+It is slower and no better, so it is not used and its code was removed. It ran correctly: its scores match the
+publisher's example. The PoC's search picked the 151 questions' pages, which may count against it a little.
 
 ## Run again
 

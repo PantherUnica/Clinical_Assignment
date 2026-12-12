@@ -20,6 +20,7 @@ def load_book(conn: psycopg.Connection, book: BookFile, passages: Iterable[Built
             p.passage_id,
             book.book_id,
             p.section,
+            p.above,
             p.text,
             p.sha256,
             p.page_start,
@@ -46,8 +47,8 @@ def load_book(conn: psycopg.Connection, book: BookFile, passages: Iterable[Built
             ),
         )
         cur.executemany(
-            "INSERT INTO passage (passage_id, source_id, section, body, body_sha256, page_start, page_end,"
-            " scanned, reasons, searchable) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            "INSERT INTO passage (passage_id, source_id, section, above, body, body_sha256, page_start,"
+            " page_end, scanned, reasons, searchable) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             rows,
         )
     return len(rows)

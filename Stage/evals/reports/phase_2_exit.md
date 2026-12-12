@@ -1,6 +1,6 @@
 # Phase 2 exit report: Knowledge foundation
 
-**Date:** 2026-12-11 · **Status: not passed. One exit test failed; the safety review has not been done.**
+**Date:** 2026-12-11 · **Status: not passed. Exit test 1 failed; you chose to improve the search (option A).**
 Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_knowledge/tasks.md).
 
 ## 1. Result
@@ -8,18 +8,19 @@ Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_kn
 | Exit test | Result | Evidence |
 |---|---|---|
 | 1. Finds more of the required books than the PoC's 69% | **Not met: 56%** | [`retrieval.md`](retrieval.md) |
-| 2. Every passage opens to its page | Met | Checked for all 113,466 when loaded. It proves the page number, not that the PDF was read correctly |
-| 3. No drug row served without a vet's review | Met | 21 tests; the database enforces it. There are no drug rows yet, so every lookup says `no_data` |
+| 2. Every passage opens to its page | Met | Checked for all 113,133 when loaded. It proves the page number, not that the PDF was read correctly |
+| 3. No drug row served without a vet's review | Met | 24 tests; the database enforces it. There are no drug rows yet, so every lookup says `no_data` |
 | 4. Share of good claims shown is measured | Met: 7%, against 6% | [`corpus_audit.md`](corpus_audit.md) |
-| 5. `check.ps1` passes | Met | Exit 0 on 2026-12-11: 730 tests, 100 of them on the real database server |
+| 5. `check.ps1` passes | Met | Exit 0 on 2026-12-12: 743 tests, 108 of them on the real database server |
 
 ## 2. Why the search missed
 
 - **Most of the gap is books we left out.** Five of the 26 scored questions need the dictionary or the
   vaccination schedule (P2-D2). Counting only the books we search: 67%, against the PoC's 69%.
 - **The search is still no better than the PoC, and worse at the right page:** 8 of 57 facts, against 20.
-- **The main suspect:** only 40% of passages may be shown, because of the Phase 1 safety rules, and only those
-  are searched. The rules were not loosened.
+- **The cause, found later:** short passages do not say which disease or drug they are about. Now they are also
+  found by their chapter, which raised right-page search from 69% to 81% on development questions. This does not
+  change the gate result.
 - **The graph asked first, as you chose, was worse than ordinary search** (73% against 79% on development
   questions). Joined with the search it helps a little, so it is used that way (P2-D5). You may change this.
 
@@ -27,10 +28,10 @@ Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_kn
 
 | Area | What it holds |
 |---|---|
-| Passages | 113,466 from 16 books; 45,481 may be shown |
+| Passages | 113,133 from 16 books; 44,804 may be shown |
 | Search | By words, by meaning (bge-base, on this laptop) and by graph, joined; filtered by species |
 | Medical codes | 510,470 concepts from SNOMED CT, VeNom and LOINC |
-| Graph | 366,910 links from codes to passages |
+| Graph | 363,133 links from codes to passages |
 | Drug doses | The table, and the rule that nothing unreviewed is served. No rows |
 | Version | `corpus/version.json`, recorded with every answer; backup, restore and rollback tried on a copy |
 
@@ -40,17 +41,30 @@ The live service still answers `no_evidence` to everything: search is joined to 
 
 | Task | Waiting for |
 |---|---|
-| Independent safety review (P2-T09.1) | Your yes to a sub-agent |
-| Compare other search models; re-ranker (P2-T03.2, P2-T04.5) | Your yes to downloads |
+| New held-out questions, about 30 (P2-T09.1) | Someone to write them |
+| Compare other search models (P2-T03.2) | Your yes to downloads |
 | PubMed Central articles (P2-T06) | Your yes to an outside service |
 | Draft drug rows, then a vet's review (P2-T07.2, P2-T07.3) | A drug list, and a vet (VET-1) |
 
-## 5. Decision for you: how to go on
+## 5. Independent safety review
 
-The held-out questions are used up, so another honest pass or fail needs new questions.
+By a read-only sub-agent on 2026-12-11. It ran no code and did not read every file it was given.
 
-| Option | What it means |
+| Finding | Severity | Outcome |
+|---|---|---|
+| A sub-heading hides the species in the heading above it | High | Fixed: the chapter and the larger headings above now rule out passages about other animals |
+| Species words missing, such as "mare" and "queen" | High | Fixed; verifier 2.3.1 |
+| A passage could start with "It must not..." | Medium | Fixed: 743 passages marked, some of them already withheld |
+| A review of a dose could be changed or deleted | Medium | Fixed in the database. Reviewer names are free text until there is a login (P5) |
+| A passage naming two species is kept for both | Medium | Accepted: the verifier checks which one a dose is for |
+| Graph links keep to a passage's place, not its text | Low | Not a problem: links are deleted when a book is loaded again |
+| The audit's model version comes from a file | Low | Accepted until answers use the knowledge base |
+| A wrong model file stayed on disk | Low | Fixed |
+
+The fixes have not been reviewed again.
+
+## 6. Waiting for you
+
+| Decision | Why |
 |---|---|
-| **A. Improve the search first (recommended)** | Split lists and tables better, so that more passages can be shown; try a re-ranker; then write about 30 new questions and score once |
-| B. Accept the result and start Phase 3 | Faster, but the model would be tested on weaker search than the PoC's |
-| C. Put the dictionary and schedule back | Likely raises the book score, but does not fix finding the right page |
+| Who writes about 30 new test questions | The old ones are used up |

@@ -76,7 +76,7 @@ flowchart TD
     P2_T04_2["P2-T04.2<br/>Full-text search"]:::IN_REVIEW
     P2_T04_3["P2-T04.3<br/>Hybrid search"]:::IN_REVIEW
     P2_T04_4["P2-T04.4<br/>Species, several books, conflicts"]:::IN_REVIEW
-    P2_T04_5["P2-T04.5<br/>Re-ranker"]:::BLOCKED
+    P2_T04_5["P2-T04.5<br/>Re-ranker"]:::IN_REVIEW
   end
   subgraph P2_T05["P2-T05 Ontology"]
     P2_T05_1["P2-T05.1<br/>What is in the dumps"]:::IN_REVIEW

@@ -12,6 +12,7 @@ from vetai.config import AdminSettings, Database, DbRole
 from vetai.contracts import Species
 from vetai.db import connect, migrations
 from vetai.graph import find, mentions
+from vetai.knowledge.passages import Built
 from vetai.knowledge.store import load_book
 from vetai.knowledge.version import knowledge_version
 from vetai.ontology.load import VENOM, CodeSet, load
@@ -52,6 +53,13 @@ def test_the_graph_raises_a_passage_and_follows_links_between_codes(conn: psycop
     link(conn, "a:000000", "2")  # names the narrower disease; the question names the wider one
     result = find(conn, "What is fictitis?", towards(0))
     assert result.by == "graph" and result.passages[0].passage_id == "a:000000"
+
+
+@pytest.mark.safety
+def test_a_heading_above_about_another_species_rules_a_passage_out(conn: psycopg.Connection) -> None:
+    load_book(conn, book("c"), [Built("c:000000", "Treatment", "Treat fictitis.", 1, 1, False, (), "Feline")])
+    found = find(conn, "What is fictitis?", towards(0), species=Species.DOG)
+    assert {p.source_id for p in found.passages} == {"a"}
 
 
 @pytest.mark.safety
