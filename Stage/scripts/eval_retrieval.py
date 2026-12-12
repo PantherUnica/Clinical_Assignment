@@ -1,7 +1,8 @@
 """Measure retrieval (P2-T04). Prints IDs and rates, never book text.
 
 python scripts/eval_retrieval.py           every method, on the development questions
-python scripts/eval_retrieval.py --gate    the chosen method (P2-D6), on the test questions: once only
+python scripts/eval_retrieval.py --gate    the chosen method, on the PoC's test questions: spent (P2-D5)
+python scripts/eval_retrieval.py --gate2   the chosen method, on the 30 new test questions: once only (P2-D7)
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from vetai.config import STAGE_DIR, Database, DbRole, get_settings
 from vetai.db import connect
 from vetai.evaluation.questions import (
     QUESTIONS,
+    load_gate_questions,
     load_page_questions,
     load_questions,
     required_book_recall,
@@ -30,6 +32,7 @@ from vetai.retrieval.hybrid import capped, hybrid, nearest
 
 TOP = 6
 GATE = STAGE_DIR / "evals" / "reports" / "retrieval_gate.json"
+GATE2 = STAGE_DIR / "evals" / "reports" / "retrieval_gate_v2.json"
 
 
 def mean(values: list[float]) -> str:
@@ -41,18 +44,19 @@ def graph_first(conn: psycopg.Connection, question: str, vector: Vectors) -> lis
     return found or hybrid(conn, question, vector, limit=TOP)
 
 
-def gate() -> int:
+def gate(new: bool) -> int:
     """Exit test 1 of Phase 2. The file is made before anything is scored, so a second run is refused."""
-    GATE.touch(exist_ok=False)
+    out = GATE2 if new else GATE
+    out.touch(exist_ok=False)
     poc_file = QUESTIONS.parent / "runs" / "pipeline_openai_gpt-5.5_test.jsonl"
     poc_rows = {r["id"]: r for r in map(json.loads, poc_file.read_text(encoding="utf-8").splitlines())}
     embedder = Embedder()
     rows = []
     with connect(get_settings(), Database.KNOWLEDGE, DbRole.APP) as conn:
-        for q in load_questions("test", gate=True):
+        for q in load_gate_questions(gate=True) if new else load_questions("test", gate=True):
             result = find(conn, q["question"], embedder.question(q["question"]), limit=TOP)
             found = [p.source_id for p in result.passages]
-            poc = [p["book_id"] for p in poc_rows[q["id"]]["passages"][:TOP]]
+            poc = [p["book_id"] for p in poc_rows[q["id"]]["passages"][:TOP]] if not new else []
             pages = [
                 any(
                     p.source_id == fact["book_id"] and p.page_start <= fact["pdf_page"] <= p.page_end
@@ -74,11 +78,11 @@ def gate() -> int:
     report = {
         "questions": len(rows),
         "books": mean([float(str(r["books"])) for r in rows]),
-        "poc_books": mean([float(str(r["poc_books"])) for r in rows]),
+        "poc_books": "not run on these" if new else mean([float(str(r["poc_books"])) for r in rows]),
         "fact_pages": f"{hit} of {total}",
         "rows": rows,
     }
-    GATE.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=1))
     return 0
 
@@ -86,8 +90,10 @@ def gate() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gate", action="store_true")
-    if parser.parse_args().gate:
-        return gate()
+    parser.add_argument("--gate2", action="store_true")
+    args = parser.parse_args()
+    if args.gate or args.gate2:
+        return gate(args.gate2)
     questions = load_questions("dev")
     poc_file = QUESTIONS.parent / "runs" / "retrieval_dev_cap2.jsonl"
     poc_rows = {r["id"]: r for r in map(json.loads, poc_file.read_text(encoding="utf-8").splitlines())}

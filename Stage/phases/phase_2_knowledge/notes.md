@@ -54,8 +54,12 @@ To rebuild after `load_corpus.py`: `add_chapters.py`, `embed_corpus.py`, `build_
 
 ## Next three actions
 
-1. About 30 new held-out questions, then one run of the gate.
-2. A second safety review, of the fixes only.
+1. The user's approval of Phase 2.
+2. A second safety review, of the fixes only, if the user wants it.
+
+2026-12-12: the user asked for 30 new questions and at least 95%. Pages drawn by `scripts/sample_gate.py`,
+questions written by Claude and locked by hash, then one passage per book chosen on development questions.
+Gate run once: **97% of required books** (29 of 30), 31 of 42 fact pages (P2-D7).
 
 2026-12-12: a re-ranker was tried and rejected. The larger headings above a passage are now kept (migration 0008),
 seen failing first: 3 tests in `test_passages.py` and `test_graph.py`.
@@ -71,7 +75,8 @@ decision.
 
 | Decision | Blocks |
 |---|---|
-| Who writes about 30 new held-out questions | Closing Phase 2 |
+| Approve Phase 2 | Phase 3 |
+| Delete the rejected re-ranker model (1.1 GB) | Nothing |
 | Other search models | P2-T03.2 |
 | Calls to PubMed Central | P2-T06 |
 | A short drug list | P2-T07.2 |

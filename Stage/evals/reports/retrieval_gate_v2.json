@@ -1,0 +1,250 @@
+{
+ "questions": 30,
+ "books": "97%",
+ "poc_books": "not run on these",
+ "fact_pages": "31 of 42",
+ "rows": [
+  {
+   "id": "g2-01",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "passages",
+   "missing": []
+  },
+  {
+   "id": "g2-02",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-03",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-04",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-05",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-06",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-07",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-08",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-09",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-10",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-11",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-12",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-13",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-14",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "2 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-15",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 2",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-16",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-17",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-18",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "passages",
+   "missing": []
+  },
+  {
+   "id": "g2-19",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "passages",
+   "missing": []
+  },
+  {
+   "id": "g2-20",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-21",
+   "books": 0.0,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": [
+    "wsava-essential-medicines"
+   ]
+  },
+  {
+   "id": "g2-22",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-23",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-24",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-25",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "0 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-26",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "passages",
+   "missing": []
+  },
+  {
+   "id": "g2-27",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-28",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  },
+  {
+   "id": "g2-29",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "passages",
+   "missing": []
+  },
+  {
+   "id": "g2-30",
+   "books": 1.0,
+   "poc_books": 0.0,
+   "fact_pages": "1 of 1",
+   "by": "graph",
+   "missing": []
+  }
+ ]
+}

@@ -131,7 +131,7 @@ def find(
     *,
     species: Species | None = None,
     limit: int = 6,
-    per_book: int = 2,
+    per_book: int = 1,  # one passage a book finds the books a question needs (P2-D7, dev questions)
 ) -> Retrieved:
     """The best passages by graph, words and meaning together; without the graph if it has none or fails."""
     question = question.replace(chr(0), " ")

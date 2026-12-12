@@ -11,6 +11,7 @@ import json
 import re
 from typing import Any
 
+from vetai.config import local_root
 from vetai.evaluation.datasets import DatasetError, HeldOutError, load_claim_set, load_manifest
 from vetai.knowledge.corpus import POC
 
@@ -58,6 +59,23 @@ def load_page_questions() -> list[tuple[str, set[tuple[str, int]]]]:
                 book, page = _BOOKS.get(chunk[1], chunk[1]), int(chunk[2])
                 pages.setdefault(case.question_id, set()).update({(book, page), (book, page + 1)})
     return [(text[i], found) for i, found in sorted(pages.items())]
+
+
+GATE_V2 = local_root() / "evals" / "p2_gate_v2" / "questions.jsonl"
+GATE_V2_SHA256 = "99314ea57ae0d00def18971fdcd1b8b1e1d7f67aff3f296274cafe1718bcb0e6"
+
+
+def load_gate_questions(*, gate: bool = False) -> list[dict[str, Any]]:
+    """The 30 new test questions (P2-D7), written from pages drawn at random by scripts/sample_gate.py.
+
+    Kept outside git because their facts come from the books. Scored once, at the gate.
+    """
+    if not gate:
+        raise HeldOutError("the new test questions are scored once, at the Phase 2 gate")
+    data = GATE_V2.read_bytes()
+    if hashlib.sha256(data).hexdigest() != GATE_V2_SHA256:
+        raise DatasetError("the new test questions have changed")
+    return [json.loads(line) for line in data.decode("utf-8").splitlines()]
 
 
 def required_book_recall(required: list[str], found: list[str]) -> float:

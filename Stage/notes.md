@@ -67,8 +67,9 @@
 
 ## Next
 
-**Phase 2's gate was run and not met: 56% against 69%.** The user chose to improve the
-search first: `evals/reports/phase_2_exit.md`.
+**Phase 2's exit tests are all met** (2026-12-12). The first gate failed at 56%. The new gate of 30 questions
+scored 97%, against the user's 95% target (P2-D7). Waiting for the user's approval:
+`evals/reports/phase_2_exit.md`.
 
 ## Resume checkpoint
 

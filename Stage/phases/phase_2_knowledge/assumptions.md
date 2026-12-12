@@ -65,6 +65,29 @@ questions about one book, with the page that answered them.
   only help to find a passage, or rule one out that is about another animal.
 - Words and meaning without the graph score the same (82%, 76%, 26%): the graph earns little.
 
+## P2-D7 · A new gate of 30 questions, target 95% (the user, 2026-12-12)
+
+The PoC's 31 test questions were spent at P2-D5. The user asked for 30 new ones and for at least 95%.
+
+- **Pages drawn first, by code.** `scripts/sample_gate.py` (seed 20261212) drew 11 two-book topics
+  (bookmark titles shared by two books, at most 2 per book pair) and 19 one-book pages. Reference sections,
+  dictionaries, vaccination schedules and generic headings are left out. One redraw: the drawn Ettinger page
+  was a reference list, so the next clinical page was taken, under a rule written down before searching.
+- **Questions written by Claude** from those pages, each with the book(s) and page(s) holding the answer. Not
+  written by a vet. Locked by SHA-256 before any search; kept outside git, as they quote the books.
+- **Scored like the 69%:** required-book recall at 6, once, by `eval_retrieval.py --gate2`. The fact pages are
+  reported beside it.
+- **Tuned on development questions only:** one passage per book instead of two.
+
+| Top 6, development | Right page (151) | Right book (151) | Books (8 multi-book) |
+|---|---:|---:|---:|
+| Two per book (P2-D6) | 81% | 94% | 80% |
+| **One per book** | **79%** | **99%** | **94%** |
+
+- The cost: a second passage from the best book gives way to another book, so the right page drops 2 points.
+- Book recall is easier than the right page. A high gate score says the right books are found, not that the
+  answer's page is.
+
 ## Assumptions
 
 | ID | Assumption | If wrong |

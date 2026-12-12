@@ -11,7 +11,7 @@ import pytest
 from vetai.config import AdminSettings, Database, DbRole
 from vetai.db import connect, migrations
 from vetai.evaluation.datasets import HeldOutError
-from vetai.evaluation.questions import load_questions, required_book_recall
+from vetai.evaluation.questions import load_gate_questions, load_questions, required_book_recall
 from vetai.knowledge.corpus import BookFile
 from vetai.knowledge.passages import Built
 from vetai.knowledge.store import load_book
@@ -144,8 +144,9 @@ def test_search_by_meaning_does_not_find_what_may_not_be_shown(conn: psycopg.Con
 
 
 def test_the_test_questions_are_refused_outside_the_gate() -> None:
-    with pytest.raises(HeldOutError):
-        load_questions("test")
+    for refused in (lambda: load_questions("test"), load_gate_questions):
+        with pytest.raises(HeldOutError):
+            refused()
     assert required_book_recall(["a", "b"], ["a", "c", "a"]) == 0.5
 
 

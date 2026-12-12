@@ -1,8 +1,24 @@
 # Retrieval, Phase 2
 
-Measured 2026-12-11. Counts and IDs only. Scores per question: [`retrieval_gate.json`](retrieval_gate.json).
+Counts and IDs only. Scores per question: [`retrieval_gate_v2.json`](retrieval_gate_v2.json) (new gate),
+[`retrieval_gate.json`](retrieval_gate.json) (first gate).
 
-## The gate: not met
+## The new gate: met, 97% (2026-12-12)
+
+30 new questions on pages drawn at random by code (P2-D7). Scored once, with one passage per book, which was
+chosen on development questions only.
+
+| Top 6 passages | Result |
+|---|---:|
+| Required books found (target 95%) | **97%** (29 of 30) |
+| The right page, for each key fact | 31 of 42 (74%) |
+
+- **The one miss, g2-21,** needs the WSAVA essential-medicines list, which was not found.
+- **Book recall is the easier test.** The answer's page was in the top 6 for 74% of facts, not 97%.
+- **Claude wrote the questions,** after reading the drawn pages, not a vet. A vet's questions would be a harder
+  and fairer test. Each row in the JSON file shows `poc_books: 0.0`: the PoC was not run on these questions.
+
+## The first gate: not met (2026-12-11)
 
 The held-out questions were scored once, with the method fixed beforehand (P2-D5). **They are now spent.**
 26 of the 31 name the books their answer needs; the other 5 cannot be scored this way.

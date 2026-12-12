@@ -1,19 +1,21 @@
 # Phase 2 exit report: Knowledge foundation
 
-**Date:** 2026-12-11 · **Status: not passed. Exit test 1 failed; you chose to improve the search (option A).**
+**Date:** 2026-12-12 · **Status: all exit tests met; waiting for your approval.**
+The first gate failed at 56% (2026-12-11). You chose to improve the search, then set a new gate of 30
+questions with a 95% target (P2-D7).
 Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_knowledge/tasks.md).
 
 ## 1. Result
 
 | Exit test | Result | Evidence |
 |---|---|---|
-| 1. Finds more of the required books than the PoC's 69% | **Not met: 56%** | [`retrieval.md`](retrieval.md) |
+| 1. Finds at least 95% of the required books, on 30 new questions | **Met: 97%** (29 of 30). Right page: 74% of facts. Questions written by Claude, not a vet | [`retrieval.md`](retrieval.md) |
 | 2. Every passage opens to its page | Met | Checked for all 113,133 when loaded. It proves the page number, not that the PDF was read correctly |
 | 3. No drug row served without a vet's review | Met | 24 tests; the database enforces it. There are no drug rows yet, so every lookup says `no_data` |
 | 4. Share of good claims shown is measured | Met: 7%, against 6% | [`corpus_audit.md`](corpus_audit.md) |
 | 5. `check.ps1` passes | Met | Exit 0 on 2026-12-12: 743 tests, 108 of them on the real database server |
 
-## 2. Why the search missed
+## 2. Why the first gate was missed
 
 - **Most of the gap is books we left out.** Five of the 26 scored questions need the dictionary or the
   vaccination schedule (P2-D2). Counting only the books we search: 67%, against the PoC's 69%.
@@ -41,7 +43,7 @@ The live service still answers `no_evidence` to everything: search is joined to 
 
 | Task | Waiting for |
 |---|---|
-| New held-out questions, about 30 (P2-T09.1) | Someone to write them |
+| Test questions written by a vet | VET-1 |
 | Compare other search models (P2-T03.2) | Your yes to downloads |
 | PubMed Central articles (P2-T06) | Your yes to an outside service |
 | Draft drug rows, then a vet's review (P2-T07.2, P2-T07.3) | A drug list, and a vet (VET-1) |
@@ -67,4 +69,6 @@ The fixes have not been reviewed again.
 
 | Decision | Why |
 |---|---|
-| Who writes about 30 new test questions | The old ones are used up |
+| Approve Phase 2 | All exit tests are met |
+| A second safety review of the fixes | The fixes above have not been reviewed again |
+| Delete the rejected re-ranker model (1.1 GB) | It is no longer used |

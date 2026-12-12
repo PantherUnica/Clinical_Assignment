@@ -76,7 +76,7 @@ def test_an_empty_graph_falls_back_and_says_so(conn: psycopg.Connection) -> None
         result = find(conn, question, towards(0))
         assert result.by == "passages" and result.why_not_graph == "nothing found"
     assert find(conn, "What is fictitis?", towards(0)).passages == hybrid(
-        conn, "What is fictitis?", towards(0)
+        conn, "What is fictitis?", towards(0), per_book=1
     )
 
 

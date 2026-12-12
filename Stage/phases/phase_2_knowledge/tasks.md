@@ -74,5 +74,5 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P2-T09.1 | Gate run and reviews | Claude | P2-T02.4, P2-T02.5, P2-T04.4, P2-T04.5, P2-T05.4, P2-T07.1, P2-T08.1 | BLOCKED | User | **Gate not met: 56%, against 69%** (`evals/reports/retrieval.md`). Safety review done. Needs new held-out questions |
-| P2-T09.2 | Exit report and handover | Claude | P2-T09.1 | IN_PROGRESS | User | `evals/reports/phase_2_exit.md`: written, phase not passed |
+| P2-T09.1 | Gate run and reviews | Claude | P2-T02.4, P2-T02.5, P2-T04.4, P2-T04.5, P2-T05.4, P2-T07.1, P2-T08.1 | IN_REVIEW | User | First gate missed (56%). **New gate met: 97%, target 95%** (P2-D7, `evals/reports/retrieval.md`). Safety review done |
+| P2-T09.2 | Exit report and handover | Claude | P2-T09.1 | IN_REVIEW | User | `evals/reports/phase_2_exit.md`: all exit tests met; waiting for approval |

@@ -9,7 +9,8 @@ whole. Phase 1 proved the gate works, but on the PoC's passages it can show only
 **Clinical content.** Real book text, kept outside the repo. No book text leaves the laptop.
 
 **Exit test (all must hold):**
-1. Required-book recall at 6 beats the PoC's 69% on the 31 held-out multi-book questions, scored once.
+1. Required-book recall at 6 is at least 95% on the 30 new test questions (P2-D7), scored once. It was: beat
+   the PoC's 69% on its 31 held-out questions; missed at 56% (P2-D5), and those questions are spent.
 2. Every stored passage opens to its page: its text is found in the page it names.
 3. No drug row is served unless a vet has reviewed it; a drug and species with no reviewed row gives `no_data`.
 4. The share of good claims that can be shown is measured on the new passages and reported, against 6%.
