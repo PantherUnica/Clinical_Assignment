@@ -68,13 +68,16 @@ def for_species(found: list[Found], species: Species | None) -> list[Found]:
     """Without the passages that are about other animals only. One that names no animal is kept.
 
     One that names the asked animal and another is kept too: which of them a dose is for, the verifier checks.
+    The passage's own heading and text decide; its chapter only when they name no animal, so that a chapter
+    never keeps a passage its own text rules out.
     """
     if species is None:
         return found
-    named = [
-        {m.species for m in species_mentions(_key(f"{f.chapter or ''}. {f.section or ''}. {f.body}"))}
-        for f in found
-    ]
+
+    def animals(text: str) -> set[str]:
+        return {m.species for m in species_mentions(_key(text))}
+
+    named = [animals(f"{f.section or ''}. {f.body}") or animals(f.chapter or "") for f in found]
     return [f for f, animals in zip(found, named, strict=True) if not animals or species.value in animals]
 
 

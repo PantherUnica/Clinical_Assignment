@@ -55,7 +55,8 @@ To rebuild after `load_corpus.py`: `add_chapters.py`, `embed_corpus.py`, `build_
 ## Next three actions
 
 1. Phase 2 approved 2026-12-12; the re-ranker model was deleted the same day.
-2. A second safety review, of the fixes only: running.
+2. Second safety review done 2026-12-12: one Medium fixed (a chapter kept a passage its own text rules out;
+   seen failing first in `test_graph.py`). Five open findings carried to Phase 3: `evals/reports/phase_2_exit.md`.
 
 2026-12-12: the user asked for 30 new questions and at least 95%. Pages drawn by `scripts/sample_gate.py`,
 questions written by Claude and locked by hash, then one passage per book chosen on development questions.

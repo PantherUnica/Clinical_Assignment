@@ -155,3 +155,11 @@ def test_a_chapter_about_another_species_rules_its_passages_out(
     conn.execute("UPDATE passage SET chapter = %s WHERE source_id = 'c'", (chapter,))
     found = find(conn, "What is fictitis?", towards(0), species=Species.DOG)
     assert {p.source_id for p in found.passages} == {"a"}
+
+
+@pytest.mark.safety
+def test_a_chapter_does_not_keep_a_passage_its_own_text_rules_out(conn: psycopg.Connection) -> None:
+    load_book(conn, book("c"), [passage("c", 0, "Fictitis in cats is treated at home.")])
+    conn.execute("UPDATE passage SET chapter = 'Fictitis in dogs' WHERE source_id = 'c'")
+    found = find(conn, "What is fictitis?", towards(0), species=Species.DOG)
+    assert {p.source_id for p in found.passages} == {"a"}

@@ -13,7 +13,7 @@ Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_kn
 | 2. Every passage opens to its page | Met | Checked for all 113,133 when loaded. It proves the page number, not that the PDF was read correctly |
 | 3. No drug row served without a vet's review | Met | 24 tests; the database enforces it. There are no drug rows yet, so every lookup says `no_data` |
 | 4. Share of good claims shown is measured | Met: 7%, against 6% | [`corpus_audit.md`](corpus_audit.md) |
-| 5. `check.ps1` passes | Met | Exit 0 on 2026-12-12: 743 tests, 108 of them on the real database server |
+| 5. `check.ps1` passes | Met | Exit 0 on 2026-12-12: 744 tests, 109 of them on the real database server |
 
 ## 2. Why the first gate was missed
 
@@ -63,9 +63,25 @@ By a read-only sub-agent on 2026-12-11. It ran no code and did not read every fi
 | The audit's model version comes from a file | Low | Accepted until answers use the knowledge base |
 | A wrong model file stayed on disk | Low | Fixed |
 
-The fixes have not been reviewed again.
+### Second review, of the fixes, 2026-12-12
+
+By a read-only sub-agent on a smaller model. It ran no code and lists the files it did not read. It confirmed
+that chapters and headings above are never shown, and that the heading, passage-start, dose-review, model and
+held-out fixes work and are tested.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| A chapter naming dogs kept a passage whose own text is about cats, for a dog question. Never shown, but it took a place | Medium | Fixed: the passage's own text decides; the chapter only when that names no animal. Test seen failing first |
+| One passage per book can drop a book's warning next to its dose | Medium | Open: doses are not served until Phase 3. Decide there |
+| Loading a book again leaves its chapters empty until `add_chapters.py` is run | Medium | Open: add a check |
+| Missing species words, such as pups, bull, ram, donkey, alpaca | Medium | Open: needs a verifier version and a new verifier run |
+| More words that lean on the sentence before (Furthermore, Both...) | Low | Open |
+| The once-only gate file is made before the questions load | Low | Open; the gate is spent now |
+| A database owner can switch off the review triggers | Low | Accepted: the app role cannot |
+| The species filter runs after the top 100 | Low | Accepted: it fails safe, by finding less |
+| A model file could be swapped between check and load | Low | Accepted: local only |
 
 ## 6. Approval
 
 Approved by the user on 2026-12-12. The rejected re-ranker model (1.1 GB) was deleted the same day.
-A second safety review of the fixes: see section 5.
+The second safety review is in section 5; its open findings are for Phase 3.
