@@ -6,11 +6,25 @@
 - **2026-12-12** The user chose: free only (Kaggle, no GPU rental), tune on all sources to teach behaviour,
   tests by Claude, a local chatbot page. They state the licences allow it (`assumptions.md`).
 
+- **2026-12-12** The user chose: nothing heavy on the laptop; models run and train on Kaggle only. `kaggle`
+  2.2.5 installed (and `six`, which it needs but does not declare).
+- **2026-12-12** P3-T02.3: `tests/safety/test_generation.py` written first and seen failing (the module did
+  not exist), then passing. A scoring test then showed the first prompt asked for claims in the model's own
+  words, which the verifier refuses (P1-D6); prompt version 2 asks for the quote's words only.
+
+- **2026-12-13** Kaggle token placed by the user in the repo-root `.env`, which git did not ignore: `.env` added
+  to the root `.gitignore`. The first upload failed on a dropped network lookup; the retry worked. Private
+  dataset `vetai-p3-dev` (159 prompts, 335 KB). Notebooks for `Qwen/Qwen3.5-4B` (revision 851bf6e806) and
+  `google/gemma-4-E4B-it` (4ecc2ba63b) started on a T4.
+- **2026-12-13** Both first runs failed: the notebooks had no internet (pip and Hugging Face could not be
+  reached), as Kaggle gives internet only to phone-verified accounts. Nothing was downloaded or answered.
+  The notebook now stops at once with a plain message when it has no internet.
+
 ## Next three actions
 
-1. Candidate list (P3-T01.1): licences and sizes, nothing downloaded.
-2. Writer prompt and output parsing, safety tests first (P3-T02.3).
-3. Frozen development passages (P3-T03.1) and the 30 test questions (P3-T03.2).
+1. The user saves the Kaggle token in `.env` (KG-1); then upload, push Qwen3.5 4B and Gemma 4 E4B, fetch.
+2. The 30 test questions (P3-T03.2).
+3. Error analysis of the first answers (P3-T04.1).
 
 ## Carried from Phase 2's second safety review
 

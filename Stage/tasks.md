@@ -24,7 +24,7 @@ that cross phases. `python plot.py` reads both tables below. Keep the column lay
 | LIC-1 | Licences for the books (replace the PDFDrive and VetBooks.ir copies), SNOMED CT, VeNom, LOINC and the drug source | UNASSIGNED | P7 | OPEN |
 | GPU-1 | A GPU machine or rental budget (at least 16 GB of video memory) for fine-tuning | User | P3 | RESOLVED |
 | DI-1 | DeepInfra account with a spending cap of about $5 to $10, key placed in `%LOCALAPPDATA%\vetai\.env` | User | P3 | RESOLVED |
-| KG-1 | A Kaggle account with a verified phone, for its free GPU notebooks; its key placed in `%LOCALAPPDATA%\vetai\.env` | User | P3 | OPEN |
+| KG-1 | A Kaggle account with a verified phone, for its free GPU notebooks; its key placed in `%LOCALAPPDATA%\vetai\.env` or the repo-root `.env` (git-ignored) | User | P3 | RESOLVED |
 | THR-1 | Number targets: faithfulness, latency, availability (measured baselines come first) | User | P6 | OPEN |
 | REG-1 | Regulatory scope, data retention and hosting location | UNASSIGNED | P5 | OPEN |
 | AUTH-1 | Login method and how vets are verified as credentialed | UNASSIGNED | P5 | OPEN |

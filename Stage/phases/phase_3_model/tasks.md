@@ -9,15 +9,15 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P3-T01.1 | Candidate list | Claude | - | IN_REVIEW | User | 8 models checked, 5 proposed (`assumptions.md` P3-D1) |
-| P3-T01.2 | The user picks what to download | User | P3-T01.1 | TODO | User | |
+| P3-T01.2 | The user picks what to download | User | P3-T01.1 | VERIFIED | User | Qwen3.5 4B and Gemma 4 E4B, on Kaggle only (the user, 2026-12-12) |
 
 ### P3-T02 Serving
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P3-T02.1 | Local runner behind the gateway | Claude | P3-T01.2 | TODO | User | |
-| P3-T02.2 | Kaggle notebook runner | Claude | P3-T01.2 | BLOCKED | User | Needs a Kaggle account (KG-1) |
-| P3-T02.3 | Writer prompt and output parsing | Claude | - | TODO | User | |
+| P3-T02.2 | Kaggle notebook runner | Claude | P3-T01.2 | IN_PROGRESS | User | Private dataset uploaded; both models running on Kaggle (`scripts/kaggle_run.py`, `training/kaggle/answer.py`) |
+| P3-T02.3 | Writer prompt and output parsing | Claude | - | IN_REVIEW | User | `src/vetai/generation/`; 18 tests in `tests/safety/test_generation.py`, seen failing first |
 
 ### P3-T03 Bake-off
 

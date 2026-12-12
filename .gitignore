@@ -1,1 +1,6 @@
 SQL_Dump/
+
+# Secrets: never committed, at any level
+.env
+.env.*
+!.env.example

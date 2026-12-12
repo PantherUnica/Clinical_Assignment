@@ -50,7 +50,12 @@ DeepInfra hosts adapters trained elsewhere but, from its docs, does not train. P
 | C. DeepInfra, paid | Larger models, fast | Costs money: only with the manager's approval |
 | D. Free tiers of hosted APIs (Gemini, Groq, OpenRouter) | Free, fast | Some free tiers may use what is sent to train their models: **not for book text** |
 
-## P3-D3 · Runtime on the laptop (proposed; the install needs the user's yes)
+**Update, the user, 2026-12-12:** the laptop must not slow down. All models run and train on Kaggle; the laptop
+only uploads, fetches answers and runs the verifier. Kaggle is reached with an API token (`KAGGLE_USERNAME`,
+`KAGGLE_KEY` in `.env`), never a password. Notebooks and datasets are private. The model behind the chatbot
+page is decided when P3-T10.1 starts (proposed: a small local model that runs only while the page is open).
+
+## P3-D3 · Runtime on the laptop (deferred to the chatbot page: no model runs on the laptop for now)
 
 | Option | For | Against |
 |---|---|---|
