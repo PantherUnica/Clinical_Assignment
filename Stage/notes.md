@@ -2,8 +2,8 @@
 
 ## Now
 
-- **Active phase:** P2 Knowledge foundation, started 2026-12-11. Task status:
-  `phases/phase_2_knowledge/tasks.md`. Phase 1 was approved the same day.
+- **Active phase:** P3 Local model and fine-tuning, planned 2026-12-12. Task status:
+  `phases/phase_3_model/tasks.md`. Phase 2 was approved the same day.
 - **How answers work now (P1-D8):** the answer shows the book's own passage, whole, never the model's wording.
 - **Carried over from Phase 1, still blocked:** P1-T05.6 (entailment model, proposed for P3) and P1-T09.2
   (a vet, VET-1).
@@ -69,7 +69,8 @@
 
 **Phase 2's exit tests are all met** (2026-12-12). The first gate failed at 56%. The new gate of 30 questions
 scored 97%, against the user's 95% target (P2-D7). **Approved by the user
-on 2026-12-12**: `evals/reports/phase_2_exit.md`. Next: plan Phase 3.
+on 2026-12-12**: `evals/reports/phase_2_exit.md`. **Phase 3 planned**: `phases/phase_3_model/`;
+waiting for the user's answers to P3-D2 to P3-D6.
 
 ## Resume checkpoint
 
