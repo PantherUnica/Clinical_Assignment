@@ -1,6 +1,6 @@
 # Phase 2 exit report: Knowledge foundation
 
-**Date:** 2026-12-12 · **Status: all exit tests met; waiting for your approval.**
+**Date:** 2026-12-12 · **Status: approved by the user on 2026-12-12.**
 The first gate failed at 56% (2026-12-11). You chose to improve the search, then set a new gate of 30
 questions with a 95% target (P2-D7).
 Task status: [`../../phases/phase_2_knowledge/tasks.md`](../../phases/phase_2_knowledge/tasks.md).
@@ -65,10 +65,7 @@ By a read-only sub-agent on 2026-12-11. It ran no code and did not read every fi
 
 The fixes have not been reviewed again.
 
-## 6. Waiting for you
+## 6. Approval
 
-| Decision | Why |
-|---|---|
-| Approve Phase 2 | All exit tests are met |
-| A second safety review of the fixes | The fixes above have not been reviewed again |
-| Delete the rejected re-ranker model (1.1 GB) | It is no longer used |
+Approved by the user on 2026-12-12. The rejected re-ranker model (1.1 GB) was deleted the same day.
+A second safety review of the fixes: see section 5.

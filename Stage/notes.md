@@ -68,8 +68,8 @@
 ## Next
 
 **Phase 2's exit tests are all met** (2026-12-12). The first gate failed at 56%. The new gate of 30 questions
-scored 97%, against the user's 95% target (P2-D7). Waiting for the user's approval:
-`evals/reports/phase_2_exit.md`.
+scored 97%, against the user's 95% target (P2-D7). **Approved by the user
+on 2026-12-12**: `evals/reports/phase_2_exit.md`. Next: plan Phase 3.
 
 ## Resume checkpoint
 

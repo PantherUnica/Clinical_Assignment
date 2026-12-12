@@ -54,8 +54,8 @@ To rebuild after `load_corpus.py`: `add_chapters.py`, `embed_corpus.py`, `build_
 
 ## Next three actions
 
-1. The user's approval of Phase 2.
-2. A second safety review, of the fixes only, if the user wants it.
+1. Phase 2 approved 2026-12-12; the re-ranker model was deleted the same day.
+2. A second safety review, of the fixes only: running.
 
 2026-12-12: the user asked for 30 new questions and at least 95%. Pages drawn by `scripts/sample_gate.py`,
 questions written by Claude and locked by hash, then one passage per book chosen on development questions.
@@ -75,8 +75,6 @@ decision.
 
 | Decision | Blocks |
 |---|---|
-| Approve Phase 2 | Phase 3 |
-| Delete the rejected re-ranker model (1.1 GB) | Nothing |
 | Other search models | P2-T03.2 |
 | Calls to PubMed Central | P2-T06 |
 | A short drug list | P2-T07.2 |

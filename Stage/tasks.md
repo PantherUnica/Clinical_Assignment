@@ -9,7 +9,7 @@ that cross phases. `python plot.py` reads both tables below. Keep the column lay
 |---|---|---|---|---|
 | P0 | Foundation | phases/phase_0_foundation | VERIFIED | Stack starts with one command; checks pass; stub query answered and reconstructed from audit |
 | P1 | Trust core and evaluation | phases/phase_1_trust_core | VERIFIED | Every adversarial claim rejected; identical verdicts on repeat; error rates reported |
-| P2 | Knowledge foundation | phases/phase_2_knowledge | IN_PROGRESS | Retrieval beats the 69% PoC baseline; every passage opens to its page; no unreviewed drug row served |
+| P2 | Knowledge foundation | phases/phase_2_knowledge | VERIFIED | Retrieval finds 95% of required books on 30 new questions (97%); every passage opens to its page; no unreviewed drug row served |
 | P3 | Local model and fine-tuning | phases/phase_3_model | TODO | Written comparison; tuned model ships only if it beats its base with zero safety failures |
 | P4 | Clinical intelligence | phases/phase_4_clinical | TODO | Cat kidney disease flow runs end to end; safety scenarios S-1 to S-10 pass |
 | P5 | Product | phases/phase_5_product | TODO | Login to saved SOAP note on synthetic patients; security tests pass |
