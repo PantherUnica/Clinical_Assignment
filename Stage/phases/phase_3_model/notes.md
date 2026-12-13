@@ -19,6 +19,9 @@
 - **2026-12-13** Both first runs failed: the notebooks had no internet (pip and Hugging Face could not be
   reached), as Kaggle gives internet only to phone-verified accounts. Nothing was downloaded or answered.
   The notebook now stops at once with a plain message when it has no internet.
+- **2026-12-13** After phone verification, version 2 ran. Qwen3.5 4B (851bf6e806, T4, prompt v2), 159 dev
+  questions: 31 answered from a required book, 119 of 209 claims verified, 43 said no answer, 52 broken
+  replies (48 wrong fields, 4 not JSON), 21.3 s each. Gemma 4 E4B still queued.
 
 ## Next three actions
 

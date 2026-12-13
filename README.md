@@ -1,89 +1,169 @@
-# Veterinary Clinical Intelligence Platform — Documentation
+# VetAI: Veterinary Clinical Intelligence Platform
 
-A decision-support platform for **credentialed veterinarians**. A vet asks a real clinical question
-about a specific animal and receives a clear, **species-aware, fully cited** answer whose every claim
-can be opened to its source — and can optionally turn it into a reviewed SOAP note. It is **not** a
-general chatbot and **not** an autonomous veterinarian: it **retrieves and verifies real evidence
-before writing**, and **the vet always decides**.
+VetAI is a tool for **qualified veterinarians**. A vet asks a clinical question about one animal and gets
+an answer that:
 
-Built on: RAG grounding over PubMed Central, factual knowledge from 25–30 veterinary textbooks,
-SNOMED CT / VeNom / LOINC ontologies, species-specific pharmacology, deterministic citation
-verification, SOAP generation, and **DAT** (Directed-Acyclic-Tree) parent→child→parent agent
-orchestration.
+- fits that animal's species,
+- cites the source of every claim, which the vet can open,
+- can be turned into a SOAP note that the vet checks before saving.
 
-> All specification documents live in [`PRD_Documents/`](./PRD_Documents/); rendered diagrams are in
-> [`output/`](./output/).
+It is not a general chatbot and does not replace the vet. It finds real evidence first, checks every
+claim against it, and the vet always makes the final decision.
 
-> **Source-of-Truth Rule.** [`MASTER_PRD.md`](./PRD_Documents/MASTER_PRD.md) is the Product Source of
-> Truth. Every other document implements, deepens, tests, secures, or operates the requirements
-> defined there. **No document may change product scope or introduce new product behaviour without an
-> approved PRD change** (Master PRD §M).
+The product rules are in [`PRD_Documents/MASTER_PRD.md`](./PRD_Documents/MASTER_PRD.md). That file is the
+source of truth.
 
 ---
 
-## 📚 Document set (read in this order)
+## How it works
 
-**Start with the Master PRD, then follow the product lifecycle.**
+```mermaid
+flowchart TD
+    Vet["Vet asks a question<br/>(species + clinical question)"] --> API["VetAI API<br/>(runs on the laptop)"]
 
-| # | Document | What it is |
-|---|----------|------------|
-| ⭐ | [`MASTER_PRD.md`](./PRD_Documents/MASTER_PRD.md) | **Product Source of Truth.** Consolidated, phase-wise PRD with the stable OBJ→PR→UR→CAP→AC requirement hierarchy, seven-phase evolution, end-to-end journey, clinical-AI behaviour, MVP/FUTURE boundary, governance, traceability map, and change management. |
-| 1 | [`PRD.md`](./PRD_Documents/PRD.md) | Product Foundation & Requirements — 28 sections (personas, use cases, FR/NFR/AI/SAF/DP/UX requirements with acceptance criteria, roadmap, open decisions). Foundational input, consolidated into the Master PRD. |
-| 2 | [`ARCHITECTURE_SPEC.md`](./PRD_Documents/ARCHITECTURE_SPEC.md) | Clinical Intelligence System Architecture — requirements→component traceability, gaps/contradictions resolved, and 8 architecture views with per-component and per-connection detail. |
-| 3 | [`PRODUCT_FLOW_SPEC.md`](./PRD_Documents/PRODUCT_FLOW_SPEC.md) | User & System Interaction — 12 product flows (User action → System action → Decision → Next step → Result) + a full non-collapsed "cat with suspected kidney disease" sequence. |
-| 4 | [`VALIDATION_AND_BASELINE.md`](./PRD_Documents/VALIDATION_AND_BASELINE.md) | Consistency Validation + **Baseline Product Specification** — cross-review of docs 1–3, every issue classified, clinical chain + failure scenarios validated, recommended corrections, and the reconciled baseline. |
-| 5 | [`ENGINEERING_SPEC.md`](./PRD_Documents/ENGINEERING_SPEC.md) | Engineering & Technical Specification — 20 sections: components (with owners), DAT execution model, API surface (PROPOSED), data architecture, RAG engineering, model roles (TBD), NFRs, failure/recovery, traceability, decision register, MVP boundary. |
-| 6 | [`AI_ML_VALIDATION_SPEC.md`](./PRD_Documents/AI_ML_VALIDATION_SPEC.md) | AI/ML & Clinical Validation — evaluation framework (E-series), expert clinical validation, 10-scenario safety framework (S-series), datasets/versioning, lifecycle gates, monitoring, and validation matrices. |
-| 7 | [`SECURITY_SAFETY_SPEC.md`](./PRD_Documents/SECURITY_SAFETY_SPEC.md) | Security, Privacy & Clinical Safety — data classification, security/privacy model, AI clinical-safety architecture, defence-in-depth pipeline controls, incident/rollback process, risk register, production-readiness. |
-| 8 | [`BACKLOG_EXECUTION_PLAN.md`](./PRD_Documents/BACKLOG_EXECUTION_PLAN.md) | MVP Product Backlog & Execution Plan — 15 workstream epics (Epics→Features→stories→tasks, all traced), critical path, dependency-ordered sequence, DoR/DoD (stricter for clinical/AI), gate criteria. |
-| 9 | [`TESTING_QA_STRATEGY.md`](./PRD_Documents/TESTING_QA_STRATEGY.md) | Testing & QA Strategy — testing levels + environments, clinical test-case categories, defect/regression, Requirement→Test→…→Release traceability, QA/Clinical/AI-ML matrices, security coverage, release gates. |
-| 10 | [`PRODUCTION_OPS_PLAN.md`](./PRD_Documents/PRODUCTION_OPS_PLAN.md) | Production, Monitoring & Continuous Improvement — production lifecycle, three monitoring layers, incident management (incl. AI-clinical-safety handling), change management, feedback loop, governance, evolution. |
+    API --> Search["Search<br/>keyword + meaning search, filtered by species"]
 
-### Reference material (diagrams)
-| Document | What it is |
-|----------|------------|
-| [`ARCHITECTURE.md`](./PRD_Documents/ARCHITECTURE.md) | The 5 Mermaid diagrams (High-Level, Low-Level + connection register, E2E flow, sequence, user flow). Updated for correction C-1 (verification is a post-synthesis gate; the DAT child is Provenance Capture). |
-| [`DIAGRAMS_EXPLAINED.md`](./PRD_Documents/DIAGRAMS_EXPLAINED.md) | Plain-English walkthrough of the high-level and low-level diagrams. |
-| [`output/out.md`](./output/out.md) + `output/out-*.svg` | Rendered SVG exports of the diagrams. |
+    subgraph Knowledge["Knowledge (Postgres database)"]
+        Books["18 veterinary books<br/>113,133 passages, each linked to its page"]
+        Codes["Medical code lists<br/>SNOMED CT, VeNom, LOINC"]
+        Drugs["Drug table<br/>used only after a vet has reviewed it"]
+    end
 
----
+    Search --> Books
+    Search --> Codes
+    Search --> Drugs
 
-## 🧭 Reading paths by role
+    Search --> Writer["Writer model<br/>(small open model, being chosen now)"]
+    Writer --> Verifier["Verifier<br/>every claim must quote its passage word for word<br/>no dose without a confirmed species"]
+    Verifier -->|claim passes| Answer["Answer for the vet<br/>every claim cited and openable"]
+    Verifier -->|claim fails| Removed["Claim removed"]
 
-- **New to the project / Leadership:** Master PRD → PRD (§1) → skim the diagrams.
-- **Product Manager:** Master PRD → Validation & Baseline (4) → Backlog (8).
-- **Engineer / Architect:** Master PRD → Architecture Spec (2) → Engineering Spec (5) → Backlog (8).
-- **AI/ML Engineer:** Master PRD → Architecture Spec (2) → AI/ML & Clinical Validation (6).
-- **Clinical Lead:** Master PRD → Product Flow (3) → AI/ML & Clinical Validation (6) → Security & Safety (7).
-- **QA Lead:** Master PRD → Testing & QA (9) → Engineering Spec (5) §17.
-- **Security / Compliance:** Master PRD → Security & Safety (7) → Production & Ops (10).
-- **DevOps / SRE:** Master PRD → Engineering Spec (5) §14 → Production & Ops (10).
+    API -.-> Audit["Audit log<br/>any answer can be rebuilt later"]
+    Verifier -.-> Audit
+```
 
----
+**In short:**
 
-## 🎯 Design rules honored across all documents
+1. The vet asks a question.
+2. Search finds passages from the books for that species.
+3. A small model writes claims from those passages.
+4. The verifier keeps only the claims that quote their passage exactly. Everything else is removed.
+5. Every step is written to an audit log.
 
-- **DAT, not a mesh.** One Root/Router parent; children run in parallel; **only** parent↔child communication; each child returns structured `{evidence, source_ids, confidence, metadata}`; synthesis runs **after** retrieval.
-- **Verify before generate.** Deterministic citation verification is a **post-synthesis gate** (not a DAT child); the safety/verification layer **fails closed** — it blocks generation rather than passing an unverified answer.
-- **LLM is not the knowledge source.** It generates over retrieved, citation-verified, safety-grounded context only.
-- **Species is a safety property.** Carried end-to-end; no drug dose without a confirmed species; a missing species entry returns "no data," never a substitute.
-- **The vet decides.** The product supports judgment and never saves a clinical record without human review.
-- **No invented specifics.** Undefined endpoints/models/technologies are marked `PROPOSED` / `MODEL TBD` / `TECHNOLOGY TBD`; deferred work is marked `FUTURE`.
-- **Data stores shown separately** — Textbook KG, PMC Vector Index, Ontology Store, Pharmacology DB, Citation/Evidence Store, Patient/Context Store, Agent State/Execution Store, Audit/Observability Store.
+### How the model is trained (current work)
 
----
+```mermaid
+flowchart LR
+    Laptop["Laptop<br/>builds questions and passages"] -->|private upload| Kaggle["Kaggle (free GPU)<br/>runs and trains the model"]
+    Kaggle -->|answers| Check["Laptop verifier<br/>scores every answer"]
+    Check --> Decide{"Is the trained model<br/>better than the base model?"}
+    Decide -->|yes, with zero safety failures| Use["Use the trained model"]
+    Decide -->|no| Keep["Keep the base model"]
+```
 
-## ⚠️ Known open items
-
-- **Applied corrections:** C-1 (verification is a post-synthesis gate + Provenance Capture child), C-2 (response contract `{answer, citations[], confidence, flags[]}`), and C-3 (DAT routing contract) are applied to the source docs. **C-5..C-9 remain open** (tracked in [`VALIDATION_AND_BASELINE.md`](./PRD_Documents/VALIDATION_AND_BASELINE.md) §11).
-- **Reference diagrams:** [`ARCHITECTURE.md`](./PRD_Documents/ARCHITECTURE.md), [`output/out.md`](./output/out.md), and the `output/out-*.svg` files have been regenerated for correction C-1 (verification shown as a post-synthesis gate; Provenance Capture as the DAT child), so they now match the Master PRD.
-- **Decisions pending:** all `DECISION REQUIRED — TBD` items (models, vector DB, orchestration runtime, cloud, auth mechanism, vet verification, regulatory scope, evaluation thresholds, clinical panel) are consolidated in Master PRD §J. They gate the work that depends on them.
+The laptop does only light work. The heavy work runs on Kaggle's free GPUs, so it costs nothing and does
+not slow the laptop.
 
 ---
 
-## 🛠️ Regenerating the diagrams
+## What we are doing right now (Phase 3)
 
-Diagrams render inline on GitHub. To export images locally:
+We are choosing and training the model that writes the answers.
+
+1. **Compare models.** Two small open models answer 159 practice questions on Kaggle:
+   - **Qwen3.5 4B: done.** 119 of its 209 claims passed the verifier. 52 replies were in the wrong format.
+   - **Gemma 4 E4B: running now.**
+2. **Find where answers fail.** Examples: wrong passage, words not in the quote, wrong format.
+3. **Build training examples** from the books and the medical code lists. Keep only the ones the
+   verifier passes.
+4. **Train the better model on Kaggle.** It learns behaviour: quote exactly, cite, and say "no answer"
+   when the passages do not have one. It does not learn new medical facts.
+5. **Test once on 30 new questions.** The trained model is used only if it beats the base model with
+   zero safety failures.
+6. **Build a simple local chat page** for trying the system.
+
+---
+
+## Progress by phase
+
+Each phase must pass its exit test and be approved before the next one starts.
+
+| Phase | Name | Status | What it does |
+| --- | --- | --- | --- |
+| P0 | Foundation | Done | Starts everything with one command. Records every step in an audit log that cannot be changed unnoticed. Runs all checks with one script |
+| P1 | Trust core | Done | Built the verifier. It rejected all 75 wrong test claims and accepted all 23 good ones |
+| P2 | Knowledge | Done | Loaded 18 books (113,133 passages) and the medical code lists. Search finds the right books for 97% of 30 new questions |
+| P3 | Model and training | In progress | Choose a small model, train it on Kaggle for free, keep it only if it is better |
+| P4 | Clinical intelligence | Planned | Full flow for a cat with kidney disease. Pass 10 safety scenarios |
+| P5 | Product | Planned | Login, and SOAP notes saved after the vet reviews them, on made-up patients |
+| P6 | Validation | Planned | Meet the agreed quality targets, with zero critical errors |
+| P7 | Pilot | Planned | A real pilot with no critical safety incident |
+
+**Numbers today:**
+
+- 763 automated tests pass.
+- The search was tested on 30 new questions. It found the right books for 29 of them (97%).
+
+**Waiting on people:**
+
+- A vet to write and review test cases (VET-1).
+- Licences for the books and code lists before going live (LIC-1).
+- Decisions on quality targets, legal scope and login method.
+
+The full list is in [`Stage/tasks.md`](./Stage/tasks.md). To see live status, run
+`python Stage/plot.py`.
+
+---
+
+## Folders
+
+| Folder | What it is |
+| --- | --- |
+| [`Stage/`](./Stage/) | The product, built phase by phase. Start with [`Stage/CLAUDE.md`](./Stage/CLAUDE.md) |
+| [`PRD_Documents/`](./PRD_Documents/) | Product and technical specifications |
+| [`PoC/`](./PoC/) | The finished proof of concept. It is frozen and used as the baseline |
+| [`Work_Allocation_Ref/`](./Work_Allocation_Ref/) | Work method and phase plan |
+| [`Data_Sources/`](./Data_Sources/) | Possible data sources and licence notes |
+| [`output/`](./output/) | Diagrams drawn from the specifications |
+
+Rules for working in this repository are in [`ground_rules.md`](./ground_rules.md) and
+[`CLAUDE.md`](./CLAUDE.md).
+
+---
+
+## Specification documents
+
+Read [`MASTER_PRD.md`](./PRD_Documents/MASTER_PRD.md) first. The others add detail to it.
+
+| Document | What it covers |
+| --- | --- |
+| [`MASTER_PRD.md`](./PRD_Documents/MASTER_PRD.md) | The product: goals, requirements, phases, safety rules. **Source of truth** |
+| [`PRD.md`](./PRD_Documents/PRD.md) | Users, use cases and detailed requirements |
+| [`ARCHITECTURE_SPEC.md`](./PRD_Documents/ARCHITECTURE_SPEC.md) | System design and how parts connect |
+| [`PRODUCT_FLOW_SPEC.md`](./PRD_Documents/PRODUCT_FLOW_SPEC.md) | Step-by-step user and system flows |
+| [`VALIDATION_AND_BASELINE.md`](./PRD_Documents/VALIDATION_AND_BASELINE.md) | Cross-check of the documents and the agreed baseline |
+| [`ENGINEERING_SPEC.md`](./PRD_Documents/ENGINEERING_SPEC.md) | Components, data, search and failure handling |
+| [`AI_ML_VALIDATION_SPEC.md`](./PRD_Documents/AI_ML_VALIDATION_SPEC.md) | How the AI is tested, including safety scenarios |
+| [`SECURITY_SAFETY_SPEC.md`](./PRD_Documents/SECURITY_SAFETY_SPEC.md) | Security, privacy and clinical safety |
+| [`BACKLOG_EXECUTION_PLAN.md`](./PRD_Documents/BACKLOG_EXECUTION_PLAN.md) | Work items and their order |
+| [`TESTING_QA_STRATEGY.md`](./PRD_Documents/TESTING_QA_STRATEGY.md) | Testing levels and release checks |
+| [`PRODUCTION_OPS_PLAN.md`](./PRD_Documents/PRODUCTION_OPS_PLAN.md) | Running, monitoring and improving the live system |
+| [`ARCHITECTURE.md`](./PRD_Documents/ARCHITECTURE.md) | Full target architecture diagrams (Mermaid) |
+| [`DIAGRAMS_EXPLAINED.md`](./PRD_Documents/DIAGRAMS_EXPLAINED.md) | Plain-English guide to those diagrams |
+
+---
+
+## Safety rules the product always follows
+
+- **Evidence first.** The model writes only from passages that were found. It is not the source of facts.
+- **Check before showing.** If a claim cannot be checked against its source, it is removed.
+- **Species matters.** No drug dose is shown without a confirmed species. If there is no data for a
+  species, the answer says so. It never uses another species' data instead.
+- **The vet decides.** Nothing is saved to a clinical record without the vet's review.
+
+---
+
+## Redrawing the specification diagrams
 
 ```bash
 npx -y @mermaid-js/mermaid-cli -i PRD_Documents/ARCHITECTURE.md -o output/out.md
