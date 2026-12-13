@@ -22,12 +22,46 @@
 - **2026-12-13** After phone verification, version 2 ran. Qwen3.5 4B (851bf6e806, T4, prompt v2), 159 dev
   questions: 31 answered from a required book, 119 of 209 claims verified, 43 said no answer, 52 broken
   replies (48 wrong fields, 4 not JSON), 21.3 s each. Gemma 4 E4B still queued.
+- **2026-12-13** Gemma 4 E4B (4ecc2ba63b, T4, prompt v2), same 159 questions: 44 answered from a required
+  book, 161 of 230 claims verified, 0 said no answer, 52 broken replies (49 wrong fields, 2 conflict not
+  text, 1 not JSON), 24.8 s each.
+- **2026-12-13** The user chose: Gemma only (P3-D9), chat via Kaggle (P3-D10), test target 70/90/0 (P3-D5),
+  a two-part manager report. Error analysis (`scripts/bakeoff_errors.py`): broken replies are almost all
+  `conflict` left out; most rejected claims are missing species or shortened quotes. Prompt v3 written
+  (test seen failing first); the dev prompts now carry the question's species (2 tests seen failing
+  first). Gemma re-run with v3 started. Kaggle helpers moved to `src/vetai/kaggle.py`. Chat page:
+  `src/vetai/chat.py`, `/chat` routes, `api/static/chat.html`; 8 tests seen failing first. 665 unit and
+  safety tests pass; database tests not run (Docker Desktop was off). Reports: `model_bakeoff.md`,
+  `progress_p0_p3.md`.
+
+- **2026-12-13, evening: Gemma v3 scored; test questions locked; training spec.** The v3 run sat queued
+  2 h 20 min and was re-pushed on the same T4. Result: unreadable replies 52 to 3, verified claims 128 to
+  210 (of 368), 52 questions answered from a required book (42 before), 7 "no answer". On the 81
+  one-animal questions only 17 were answered from a required book: passages that never name the animal
+  (P3-D11, open). 30 test questions written from pages drawn by `scripts/sample_gate.py --p3` (seed
+  20261213, every used page left out with 2 either side; the Phase 2 draw re-checked unchanged), 10 of them
+  with no answer in the books (each topic checked absent from all passages). Locked by sha256 `9d5bdc85…`
+  in `evaluation/questions.py`; test seen failing first. Training spec `training/data_gen/spec.md`.
+- **2026-12-13, 22:43: chat page end to end.** One dog question (hypoadrenocorticism signs) went search,
+  Kaggle, verifier, audit in about 25 minutes (trace `0bb80935`). Shown: "no evidence". Gemma's reply was
+  well formed, 5 claims with exact quotes, all refused `species_not_in_source`: none of the 6 passages
+  names the dog. The clearest case yet for P3-D11. 775 tests pass with the database up.
+- **2026-12-13, late: P3-D11 A built.** The search puts passages naming the asked animal first (window 20).
+  On 81 dev questions: book recall 96% unchanged, passages naming the animal 415 to 442 of 486. But the chat
+  case shows the true cause: every passage named the dog, no quote did. The verifier binds a claim's animal
+  at clause level. Open: P3-D12. 780 tests pass.
+- **2026-12-13, night: verifier 2.4.0 (P3-D12 C).** Gemma v3 dev answers counted as *shown*, not just
+  verified: one-animal questions 13 to 15 answered from a required book, 47 to 71 claims shown (2.3.1 to
+  2.4.0). No-animal questions 6 and 24, unchanged: the show rules withhold any passage with a number when
+  no animal is given. Earlier "verified" counts (210) overstated what a vet would see; reports now say
+  shown. PoC practice: the 200 PoC single-book questions sent to Gemma on Kaggle
+  (`scripts/poc_practice.py`); answers file goes to `%LOCALAPPDATA%\vetai\reports\`, outside git.
 
 ## Next three actions
 
-1. The user saves the Kaggle token in `.env` (KG-1); then upload, push Qwen3.5 4B and Gemma 4 E4B, fetch.
-2. The 30 test questions (P3-T03.2).
-3. Error analysis of the first answers (P3-T04.1).
+1. Read the PoC practice answers with the user; agree what "good" means for the 30-question test.
+2. Build the training data (P3-T05.2), with the leak check test first.
+3. Try the chat page end to end with the user (P3-T10.1).
 
 ## Carried from Phase 2's second safety review
 
@@ -42,7 +76,4 @@
 
 | Decision | Blocks |
 |---|---|
-| Yes to install llama.cpp (P3-D3) | Local answers and the chat page |
-| A Kaggle account (KG-1) | Larger models and tuning |
-| The test target (P3-D5) | The one test run |
 | VET-1 | The vet sample of training data (P3-T05.3) |

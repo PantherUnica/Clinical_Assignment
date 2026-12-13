@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VetAI: ask a question</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+  label { display: block; font-weight: 600; margin-top: 1rem; }
+  textarea, select { width: 100%; font: inherit; padding: .5rem; box-sizing: border-box; }
+  button { margin-top: 1rem; font: inherit; padding: .5rem 1.25rem; cursor: pointer; }
+  .note { color: #555; font-size: .9rem; }
+  .ask { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: 1rem; }
+  .status { font-style: italic; color: #555; }
+  .answer { white-space: pre-wrap; }
+  details { margin: .5rem 0; padding: .5rem; background: #f4f4f4; border-radius: 4px; }
+  .flag { color: #8a4b00; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>VetAI</h1>
+<p class="note">Answers come only from the books, and every claim is checked word for word before it is shown.
+The model runs on Kaggle's free GPU, so each answer takes several minutes. You can ask more questions while you wait.</p>
+
+<form id="form">
+  <label for="species">Species</label>
+  <select id="species" required>
+    <option value="">Choose a species</option>
+    <option value="dog">Dog</option>
+    <option value="cat">Cat</option>
+  </select>
+  <label for="question">Question</label>
+  <textarea id="question" rows="3" minlength="3" required></textarea>
+  <button type="submit">Ask</button>
+</form>
+
+<div id="answers" aria-live="polite"></div>
+
+<script>
+const words = {
+  waiting: "Waiting for the question before it to finish…",
+  working: "Searching the books, then asking the model on Kaggle (several minutes)…",
+};
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function show(box, r) {
+  box.querySelector(".status").remove();
+  if (r.kind !== "answer") { box.append(el("p", r.message || "No answer.")); return; }
+  box.append(el("p", r.answer, "answer"));
+  if (r.flags.includes("partial_evidence")) box.append(el("p", "Some claims could not be confirmed and are not shown.", "flag"));
+  if (r.flags.includes("unlicensed_sources")) box.append(el("p", "Sources are not yet licensed for clinical use (testing only).", "flag"));
+  r.citations.forEach((c, i) => {
+    const d = el("details");
+    const pages = c.pdf_page_start === c.pdf_page_end ? `page ${c.pdf_page_start}` : `pages ${c.pdf_page_start}–${c.pdf_page_end}`;
+    d.append(el("summary", `[${i + 1}] ${c.title}${c.section ? ", " + c.section : ""}, PDF ${pages}`));
+    d.append(el("p", c.quote));
+    box.append(d);
+  });
+  box.append(el("p", "Trace: " + r.trace_id, "note"));
+}
+
+async function follow(job, box) {
+  const res = await fetch(`/chat/job/${job}`);
+  const state = await res.json();
+  if (state.status === "done") { show(box, state.response); return; }
+  box.querySelector(".status").textContent = words[state.status];
+  setTimeout(() => follow(job, box), 10000);
+}
+
+document.getElementById("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const question = document.getElementById("question").value.trim();
+  const species = document.getElementById("species").value;
+  const box = el("section", "", "ask");
+  box.append(el("h2", `${species}: ${question}`));
+  box.append(el("p", "Sending…", "status"));
+  document.getElementById("answers").prepend(box);
+  const res = await fetch("/chat/ask", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question, species}),
+  });
+  if (!res.ok) { box.querySelector(".status").textContent = "The question could not be sent (" + res.status + ")."; return; }
+  follow((await res.json()).job, box);
+  document.getElementById("question").value = "";
+});
+</script>
+</body>
+</html>

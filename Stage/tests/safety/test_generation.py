@@ -10,6 +10,8 @@ from vetai.contracts import Species
 from vetai.contracts.verification import Passage
 from vetai.generation import MalformedReplyError, build_prompt, read_reply
 from vetai.verify import verify_claims
+from vetai.verify.excerpt import book_words
+from vetai.verify.prepare import prepare
 
 pytestmark = pytest.mark.safety
 
@@ -33,7 +35,7 @@ def reply(**overrides: object) -> str:
 
 def test_a_good_reply_gives_claims_citing_the_right_passage() -> None:
     read = read_reply(reply(), PASSAGES, Species.DOG)
-    assert [(c.source_ids, c.species) for c in read.claims] == [(["a:000001"], Species.DOG)]
+    assert [(c.source_ids, c.species) for c in read.claims] == [(["a:000001"], None)]  # no dose: 2.4.0
     assert read.answerable
 
 
@@ -84,6 +86,14 @@ def test_the_prompt_numbers_every_passage_and_names_the_species() -> None:
     assert "JSON" in system
 
 
+def test_the_prompt_asks_for_all_three_fields_and_the_quote_unchanged() -> None:
+    """The two biggest losses in the bake-off (P3-T04.1): "conflict" left out, and a shortened claim that
+    dropped a "not", a route or a frequency."""
+    system = build_prompt("q", None, PASSAGES)[0]["content"]
+    assert '"conflict": null' in system and "always" in system.lower()
+    assert "text is the quote, copied unchanged" in system
+
+
 def verified(raw: str, species: Species | None) -> list[bool]:
     read = read_reply(raw, PASSAGES, species)
     return [v.verified for v in verify_claims(read.claims, PASSAGES).verdicts]
@@ -105,4 +115,8 @@ def test_a_claim_from_a_passage_about_another_species_is_refused() -> None:
         "quote": "Cats with fictitis need fluids.",
         "passage": 2,
     }
-    assert verified(reply(claims=[cats]), Species.DOG) == [False]
+    read = read_reply(reply(claims=[cats]), PASSAGES, Species.DOG)
+    # verifier 2.4.0: the claim may match its quote, but it is about cats, so it is never shown for a dog
+    for claim, verdict in zip(read.claims, verify_claims(read.claims, PASSAGES).verdicts, strict=True):
+        source = next(p for p in PASSAGES if p.source_id == verdict.source_id)
+        assert not verdict.verified or book_words(prepare(source), claim, Species.DOG).reason is not None

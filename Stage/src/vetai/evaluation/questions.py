@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from vetai.config import local_root
@@ -80,3 +81,21 @@ def load_gate_questions(*, gate: bool = False) -> list[dict[str, Any]]:
 
 def required_book_recall(required: list[str], found: list[str]) -> float:
     return len(set(required) & set(found)) / len(set(required))
+
+
+P3_TEST = local_root() / "evals" / "p3_gate" / "questions.jsonl"
+P3_TEST_SHA256 = "9d5bdc857ee179610809403685f6ecbd8f5f8cb65186f932eb8b7e23ded1311d"
+
+
+def load_p3_test_questions(*, gate: bool = False, path: Path = P3_TEST) -> list[dict[str, Any]]:
+    """The 30 Phase 3 test questions (P3-T03.2): 10 two-book, 10 one-book, 10 with no answer in the books.
+
+    Pages drawn by `scripts/sample_gate.py --p3`, leaving out every page used before. Locked by hash before
+    any model saw them; kept outside git. Scored once (P3-T08.1). None of their pages may be trained on.
+    """
+    if not gate:
+        raise HeldOutError("the Phase 3 test questions are scored once, at P3-T08.1")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != P3_TEST_SHA256:
+        raise DatasetError("the Phase 3 test questions have changed")
+    return [json.loads(line) for line in data.decode("utf-8").splitlines()]

@@ -185,7 +185,8 @@ def test_recheck_error_blocks_the_answer() -> None:
         REQUEST,
         sink,
         draft_source=lambda _: replace(
-            draft_of(PLAIN), passages=[Passage(source_id="syn-outage", text=PLAIN_TEXT)]
+            draft_of(PLAIN),
+            passages=[Passage(source_id="syn-outage", text=PLAIN_TEXT, section="Fictozolam in dogs")],
         ),
         writer=lambda *_: f"{PLAIN.text} [1]",
         verifier=verifier,

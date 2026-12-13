@@ -67,7 +67,7 @@ from vetai.verify.binding import (
 )
 from vetai.verify.prepare import PreparedPassage, find_quote, prepare
 
-VERIFIER_VERSION = "2.3.1"
+VERIFIER_VERSION = "2.4.0"
 
 
 def config_hash(config: VerifierConfig) -> str:

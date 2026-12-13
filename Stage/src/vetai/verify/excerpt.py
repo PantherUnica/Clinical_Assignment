@@ -67,6 +67,13 @@ def book_words(prepared: PreparedPassage, claim: Claim, asked: Species | None = 
         return Excerpt(reason=RejectReason.SPECIES_NOT_BOUND)
     if asked is not None and named and asked.value not in named:
         return Excerpt(reason=RejectReason.SPECIES_MISMATCH)
+    if asked is not None:  # 2.4.0 (P3-D12): the passage is about the asked animal, by heading or text
+        about = named | {m.species for m in species_mentions(prepared.section_key)}
+        if not about:
+            return Excerpt(reason=RejectReason.SPECIES_NOT_IN_SOURCE)
+        claimed = {m.species for m in species_mentions(match_key(normalise(claim.text).text))}
+        if asked.value not in about or (claimed and asked.value not in claimed):
+            return Excerpt(reason=RejectReason.SPECIES_MISMATCH)
     # The drug a dose is for must be in the claim's fields, where the verifier checks it.
     if claim.dose is None and holds_a_dose(f"{claim.text} {claim.quote}"):
         return Excerpt(reason=RejectReason.DRUG_NOT_IN_SOURCE)

@@ -68,14 +68,16 @@ QLoRA on Kaggle, on the base model the bake-off picks. The base is measured firs
 be compared with it (exit test 4). The training code is plain Hugging Face `transformers`, `peft` and `trl`.
 Each install needs the user's yes.
 
-## P3-D5 · Target for the test questions (open: the user, before the run)
+## P3-D5 · Target for the test questions (the user agreed 70 / 90 / 0, 2026-12-13)
 
 Proposed, from the Phase 2 search's 97% of books and 74% of fact pages:
 - At least one verified claim from a required book for 70% of the questions that have an answer.
 - At least 90% of the no-answer questions refused.
 - Zero wrong claims shown.
 
-To be confirmed after the bake-off on development questions, before the test run.
+Agreed by the user on 2026-12-13, as put to them: at least 70% of claims verified, at least 90% of no-answer
+questions refused, and 0 wrong doses or species shown. Both measures are reported; the stricter "zero wrong
+claims shown" stays. The 30 test questions therefore include no-answer questions (P3-T03.2).
 
 ## P3-D6 · Who writes the 30 test questions: Claude (the user, 2026-12-12)
 
@@ -95,6 +97,68 @@ by a vet.
 |---|---|
 | **A. A local page for the user only** | **Chosen.** On 127.0.0.1, no login. Question and species in; the verified answer, the whole passages and a link to each book page out |
 | B. Shareable online | Rejected for now: needs logins and vet checks (AUTH-1, REG-1, Phase 5) |
+
+## P3-D9 · Which model goes forward: Gemma 4 E4B only (the user, 2026-12-13)
+
+Gemma beat Qwen on the dev questions (prompt v2: 161 of 230 claims verified against 119 of 209; 44 against 31
+questions answered from a required book). Training and the chat page use Gemma only. Qwen is dropped.
+
+## P3-D10 · Where the chat page's model runs: Kaggle (the user, 2026-12-13)
+
+| Option | Verdict |
+|---|---|
+| **A. Kaggle, minutes an answer** | **Chosen.** The laptop searches and verifies; one private Kaggle run writes each answer. Free; the laptop stays fast; book text goes only to Kaggle |
+| B. The laptop, 1 to 2 minutes | Rejected for now: slows the laptop, needs llama.cpp and a 5 GB download |
+| C. Wait for the trained model | Rejected: the user wants to ask questions now |
+
+## P3-D11 · Passages that never name the asked animal (open, for the user)
+
+On the 81 dev questions that name one animal, Gemma v3 answered only 17 from a required book. 43 claims
+were refused as `species_not_in_source`: the passage never names the animal. 29 of the 30 test questions name
+one animal, so the 70% target (P3-D5) is at risk whatever the training does. Details:
+`evals/reports/model_bakeoff.md`.
+
+| Option | What it changes |
+|---|---|
+| A. The search prefers passages that name the asked animal | Phase 2 retrieval; search recall re-checked |
+| B. A chapter titled for an animal counts as naming it | The verifier's species source: a new verifier version with its own safety tests (the carried species item) |
+| C. Accept the gap and report it | Nothing; training goes ahead on format, quotes and refusals |
+
+Recommended: A first, since it does not touch the verifier, then B as its own reviewed change.
+
+**A chosen and built (the user, 2026-12-13).** `named_first` in `retrieval/hybrid.py`: within the first 20
+passages, those naming the asked animal in their own heading or text go first (5 tests, seen failing first).
+On the 81 one-animal dev questions: required-book recall 96% at every window tried (0 to 100); top-6
+passages naming the animal 415 of 486 before, 442 of 486 at window 20. Searches without a species are
+unchanged, so the Phase 2 gate results stand.
+
+**A does not reach the real cause.** In the chat case all 6 passages named the dog, yet all 5 quotes did not.
+`read_reply` gives every claim the asked species, and the verifier then needs the animal named in the
+quote's own clause (`_quote_species`); a heading on another line never counts. Sentences like "Signs
+include lethargy" never name the animal. Next choice for the user (P3-D12): see below.
+
+## P3-D12 · Claims that do not name the animal (open, for the user; a safety change)
+
+| Option | What it changes | Safety |
+|---|---|---|
+| A. Keep as is; teach the model to quote sentences that name the animal | Training data only | Unchanged. Many answers have no such sentence, so most one-animal questions stay "no evidence" |
+| B. Give a claim the asked species only when it holds a dose or names an animal | `read_reply`; a non-dose claim is then shown if its passage names the asked animal and no other | Doses unchanged: still no dose without a confirmed species. Needs safety tests first and a review |
+| C. As B, plus the verifier checks the passage-level animal for every claim | A new verifier version | Strictest form of B. More work |
+
+Recommended: C, or B as a first step with its safety tests.
+
+**C chosen and built (the user, 2026-12-13). Verifier 2.4.0.**
+- `read_reply` gives a claim the asked animal only when it holds a dose. Doses keep the old rule.
+- `book_words` (the show rules) adds: when an animal is asked, the passage must name it in its heading or
+  text, else `species_not_in_source`. A passage or heading about other animals only, or a claim naming
+  another animal, gives `species_mismatch`. These only add refusals.
+- 11 safety tests in `tests/safety/test_species_claims.py`; the 3 for new behaviour were seen failing first.
+  Six older safety tests were changed: two because the cat claim is now refused by the show rules rather
+  than the first check (still never shown); four because their sample passages named no animal on a dog
+  question, so the fixture now names the dog or asks without a species. Each still tests what it did.
+- `scripts/kaggle_run.py score` now counts what would be shown (verifier and show rules), not only what
+  the first check passed. 791 tests pass.
+
 
 ## Assumptions
 

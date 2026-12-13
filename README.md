@@ -70,17 +70,23 @@ not slow the laptop.
 
 We are choosing and training the model that writes the answers.
 
-1. **Compare models.** Two small open models answer 159 practice questions on Kaggle:
-   - **Qwen3.5 4B: done.** 119 of its 209 claims passed the verifier. 52 replies were in the wrong format.
-   - **Gemma 4 E4B: running now.**
-2. **Find where answers fail.** Examples: wrong passage, words not in the quote, wrong format.
-3. **Build training examples** from the books and the medical code lists. Keep only the ones the
+1. **Compare models: done.** Two small open models answered 159 practice questions on Kaggle. Gemma 4 E4B
+   won (70% of claims verified, against 57% for Qwen3.5 4B), so Gemma goes forward.
+2. **Find where answers fail: done.** Most lost answers left out one JSON field, or shortened the book's
+   sentence and dropped "not", a route or a frequency. A new prompt (v3) fixed the format: unreadable replies
+   fell from 52 to 3, and verified claims rose from 128 to 210. New finding: on questions about one animal,
+   only 21% were answered from the right book, because many passages never name the animal. The options are
+   in `Stage/evals/reports/model_bakeoff.md`.
+3. **Chat page: built.** Open `http://127.0.0.1:8000/chat`, pick the species and ask. The laptop searches the
+   books, Gemma writes on Kaggle, and the laptop shows only checked claims with their book and page. Each
+   answer takes a few minutes.
+4. **30 test questions: written and locked** by hash before any model saw them (10 two-book, 10 one-book,
+   10 with no answer in the books).
+5. **Next: build training examples** (plan: `Stage/training/data_gen/spec.md`) from the books and the medical code lists, keeping only ones the
    verifier passes.
-4. **Train the better model on Kaggle.** It learns behaviour: quote exactly, cite, and say "no answer"
-   when the passages do not have one. It does not learn new medical facts.
-5. **Test once on 30 new questions.** The trained model is used only if it beats the base model with
-   zero safety failures.
-6. **Build a simple local chat page** for trying the system.
+6. **Train Gemma on Kaggle.** It learns behaviour (quote exactly, cite, say "no answer"), not new facts.
+7. **Test once on the 30 questions.** Target: at least 70% of claims verified, at least 90% of no-answer
+   questions refused, zero wrong doses or species. The trained model is used only if it beats the base.
 
 ---
 

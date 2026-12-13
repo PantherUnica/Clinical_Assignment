@@ -15,6 +15,7 @@ from vetai.text.clinical import species_mentions
 _DEPTH = 100  # how many passages of each search are joined
 _K = 60  # the usual constant of reciprocal rank fusion
 _GRAPH = 0.25  # how much the graph's ranking counts beside the others (P2-D6)
+NAMED_WINDOW = 20  # how far down a passage naming the asked animal may be moved up from (P3-D11, dev)
 
 # Distances first, then the text of the best only: sorting the vectors or the text itself goes to disk.
 _NEAREST = """
@@ -81,6 +82,23 @@ def for_species(found: list[Found], species: Species | None) -> list[Found]:
     return [f for f, animals in zip(found, named, strict=True) if not animals or species.value in animals]
 
 
+def named_first(found: list[Found], species: Species | None, *, window: int = NAMED_WINDOW) -> list[Found]:
+    """The first `window` passages, those naming the asked animal in their own heading or text first.
+
+    The verifier binds a claim to an animal only where the source names it (P3-D11), so these are the
+    passages a claim can come from. The order is otherwise kept, and nothing is dropped or added.
+    """
+    if species is None:
+        return found
+    top = found[:window]
+    named = [f for f in top if species.value in _animals(f"{f.section or ''}. {f.body}")]
+    return named + [f for f in top if f not in named] + found[window:]
+
+
+def _animals(text: str) -> set[str]:
+    return {m.species for m in species_mentions(_key(text))}
+
+
 def _key(text: str) -> str:
     return match_key(normalise(text).text)
 
@@ -97,5 +115,5 @@ def hybrid(
 ) -> list[Found]:
     """The best passages that may be shown, by words and by meaning, at most `per_book` from one book."""
     by_words = search(conn, question, limit=_DEPTH, per_book=_DEPTH)
-    found = for_species(fuse(by_words, nearest(conn, vector), graph=graph), species)
+    found = named_first(for_species(fuse(by_words, nearest(conn, vector), graph=graph), species), species)
     return capped(found, limit=limit, per_book=per_book)

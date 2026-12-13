@@ -16,28 +16,28 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P3-T02.1 | Local runner behind the gateway | Claude | P3-T01.2 | TODO | User | |
-| P3-T02.2 | Kaggle notebook runner | Claude | P3-T01.2 | IN_PROGRESS | User | Private dataset uploaded; both models running on Kaggle (`scripts/kaggle_run.py`, `training/kaggle/answer.py`) |
-| P3-T02.3 | Writer prompt and output parsing | Claude | - | IN_REVIEW | User | `src/vetai/generation/`; 18 tests in `tests/safety/test_generation.py`, seen failing first |
+| P3-T02.2 | Kaggle notebook runner | Claude | P3-T01.2 | IN_REVIEW | User | Both models ran on 159 dev questions; helpers in `src/vetai/kaggle.py`, `scripts/kaggle_run.py`, `training/kaggle/answer.py` |
+| P3-T02.3 | Writer prompt and output parsing | Claude | - | IN_REVIEW | User | `src/vetai/generation/`, prompt v3 (P3-T04.1); 19 tests in `tests/safety/test_generation.py`, seen failing first |
 
 ### P3-T03 Bake-off
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
 | P3-T03.1 | Frozen development passages | Claude | - | IN_REVIEW | User | 159 questions, 953 passages; sha256 b589741d... (`assumptions.md`), `scripts/freeze_dev_passages.py` |
-| P3-T03.2 | New test questions | Claude | - | TODO | User | Written by Claude (P3-D6) |
-| P3-T03.3 | Run the candidates | Claude | P3-T02.1, P3-T02.3, P3-T03.1 | TODO | User | |
+| P3-T03.2 | New test questions | Claude | - | IN_REVIEW | User | 30 locked (10 two-book, 10 one-book, 10 no-answer); `scripts/sample_gate.py --p3`; hash in `evaluation/questions.py`; test seen failing first |
+| P3-T03.3 | Run the candidates | Claude | P3-T02.2, P3-T02.3, P3-T03.1 | IN_REVIEW | User | 2 models, not 3 (the user chose two, P3-T01.2); `evals/reports/model_bakeoff.md` |
 
 ### P3-T04 Error analysis
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P3-T04.1 | Why answers were lost | Claude | P3-T03.3 | TODO | User | |
+| P3-T04.1 | Why answers were lost | Claude | P3-T03.3 | IN_REVIEW | User | `scripts/bakeoff_errors.py`; groups and Gemma v3 result in `evals/reports/model_bakeoff.md`; species gap: search change done (P3-D11 A), claim rule built as verifier 2.4.0 (P3-D12 C) |
 
 ### P3-T05 Training data
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P3-T05.1 | Dataset spec and teacher | Claude | P3-T04.1 | TODO | User | Teach behaviour (P3-D7) |
+| P3-T05.1 | Dataset spec and teacher | Claude | P3-T04.1 | IN_REVIEW | User | `training/data_gen/spec.md`; teacher Gemma v3 (P3-D7) |
 | P3-T05.2 | Build and filter | Claude | P3-T05.1 | TODO | User | |
 | P3-T05.3 | Vet sample | Vet | P3-T05.2 | BLOCKED | User | No vet named yet (VET-1) |
 
@@ -59,7 +59,7 @@ Status values and meanings are in [`../../ground.md`](../../ground.md) section 7
 
 | ID | Task | Owner | Depends | Status | Review | Evidence |
 |---|---|---|---|---|---|---|
-| P3-T10.1 | Local chat page | Claude | P3-T02.1, P3-T02.3 | TODO | User | |
+| P3-T10.1 | Local chat page | Claude | P3-T02.2, P3-T02.3 | IN_PROGRESS | User | Model on Kaggle, not the laptop (P3-D10); `/chat`, `src/vetai/chat.py`; 8 tests in `tests/safety/test_chat.py`, seen failing first. End to end 2026-12-13: one dog question, about 25 min, audited (trace 0bb80935); shown "no evidence": 5 well-formed claims all refused species_not_in_source (P3-D11) |
 
 ### P3-T09 Close
 

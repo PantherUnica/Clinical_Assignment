@@ -206,7 +206,7 @@ def test_without_a_writer_the_passage_is_shown_once_and_cited() -> None:
 
 def test_a_harmless_written_sentence_is_kept_beside_the_quoted_dose() -> None:
     dose = Passage(source_id="syn-dose", section="Fictozolam", text=DOSE)
-    plain = Passage(source_id="syn-recheck", section="Fictozolam", text=CLASS)
+    plain = Passage(source_id="syn-recheck", section="Fictozolam in dogs", text=CLASS)  # verifier 2.4.0
     dog = DOG.model_copy(update={"source_ids": ["syn-dose"]})
     cited = {p.source_id: CITATION.model_copy(update={"source_id": p.source_id}) for p in (dose, plain)}
     draft = Draft([dog, SEDATIVE], [dose, plain], cited)

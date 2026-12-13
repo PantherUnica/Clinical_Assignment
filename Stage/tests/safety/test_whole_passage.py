@@ -83,7 +83,7 @@ CUTS: dict[str, tuple[str, tuple[str, str], str]] = {
     "toxic doses": ("TOXIC DOSES Vomiting is common. Recovery is quick. Dogs: fictozolam 50 mg/kg PO.", F50, "dog"),
     "lethal doses": ("LETHAL DOSES Vomiting is common. Recovery is quick. Dogs: 50 mg/kg PO.", D50, "dog"),
     "euthanasia": ("Euthanasia (table 2): Vomiting is common. Dogs: 50 mg/kg PO.", D50, "dog"),
-    "contraindications": ("Indications: Sedation. Contraindications Hepatic disease. Renal disease.", RENAL, "dog"),
+    "contraindications": ("Indications: Sedation in dogs. Contraindications Hepatic disease. Renal disease.", RENAL, "dog"),
     "section word cancels": ("CONTRAINDICATIONS TO TREATMENT Hepatic disease. Heart disease. Renal disease in old cats.", RENAL, "cat"),
     "later warning word": ("Indications: Sedation. Contraindications (see table 3): Hepatic disease. Toxicity is rare. Renal disease in old cats.", RENAL, "cat"),
     # capital sentences
@@ -229,7 +229,9 @@ def test_a_claim_with_no_passage_to_show_is_flagged() -> None:
 
 def test_digits_after_a_marker_are_not_shown() -> None:
     plain = "Fictozolam solution has a pale yellow colour."
-    response, _ = ask(plain, (plain[:-1], plain), section=None, writer=lambda *_: f"{plain[:-1]} [1] 500.")
+    response, _ = ask(
+        plain, (plain[:-1], plain), section=None, species=None, writer=lambda *_: f"{plain[:-1]} [1] 500."
+    )
     assert "500" not in response.answer
 
 

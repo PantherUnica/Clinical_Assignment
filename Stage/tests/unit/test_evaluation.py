@@ -369,3 +369,14 @@ def test_verdicts_match_in_separate_processes(tmp_path: Path) -> None:
         )
         hashes.add(json.loads((out / "verifier_adversarial_v1.json").read_text())["verdicts_sha256"])
     assert len(hashes) == 1
+
+
+def test_the_phase_3_test_questions_need_the_gate_and_must_not_change(tmp_path: Path) -> None:
+    from vetai.evaluation import questions
+
+    with pytest.raises(HeldOutError):
+        questions.load_p3_test_questions()
+    changed = tmp_path / "questions.jsonl"
+    changed.write_text('{"id": "g3-01"}\n', encoding="utf-8")
+    with pytest.raises(DatasetError):
+        questions.load_p3_test_questions(gate=True, path=changed)
