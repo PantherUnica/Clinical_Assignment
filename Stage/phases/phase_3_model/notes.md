@@ -56,6 +56,9 @@
   no animal is given. Earlier "verified" counts (210) overstated what a vet would see; reports now say
   shown. PoC practice: the 200 PoC single-book questions sent to Gemma on Kaggle
   (`scripts/poc_practice.py`); answers file goes to `%LOCALAPPDATA%\vetai\reports\`, outside git.
+- **2026-12-14: PoC practice run.** Gemma, prompt v3, verifier 2.4.0, on the PoC's 200 single-book
+  questions: 66 shown (one animal 46 of 99, none or both 20 of 101). 184 replies gave claims, 13 said no
+  answer, 3 unreadable. Not graded against the answer key. File: `%LOCALAPPDATA%\vetai\reports\poc_practice_gemma.md`.
 
 ## Next three actions
 

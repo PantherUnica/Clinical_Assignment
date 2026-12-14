@@ -29,9 +29,25 @@ dose shown to a vet is worse than no answer.
 **Today's honest number:** on 159 practice questions, Gemma's answers show a claim from a required book
 for 21 questions. On questions naming one animal it is 15 of 81 with verifier 2.4.0 (13 before).
 
+## Gemma on the PoC's 200 practice questions (2026-12-14)
+
+Verifier 2.4.0, the real answer pipeline, 18 books. "Shown" means the vet would see at least one checked
+claim. It does not mean the claim answers the question well: nobody has graded them yet.
+
+| Book | Names one animal | Names none or both |
+| --- | ---: | ---: |
+| Blackwell's (100) | 31 of 43 shown | 15 of 57 shown |
+| BSAVA formulary (100) | 15 of 56 shown | 5 of 44 shown |
+| **All 200** | **46 of 99** | **20 of 101** |
+
+66 of 200 in all. Gemma gave claims for 184, said "no answer" for 13, and 3 replies were unreadable, so
+most losses are the safety rules refusing claims, not the model staying silent. BSAVA questions are mostly
+doses, which need the animal named where the dose is. Questions naming both animals ("dogs and cats") get
+no species, so any passage with a number is withheld.
+
 ## What is left
 
-1. **Read the 200 PoC practice answers** from Gemma (`%LOCALAPPDATA%\vetai\reports\poc_practice_gemma.md`)
+1. **Grade the 200 PoC practice answers** from Gemma (`%LOCALAPPDATA%\vetai\reports\poc_practice_gemma.md`)
    and decide what "good" means for the final test.
 2. **Training data** (P3-T05.2): examples that copy whole quotes from sentences that name the animal, and
    that refuse when there is no answer. Plan: `training/data_gen/spec.md`.
